@@ -6,47 +6,39 @@ En EpiSkills cada entrada parte de una prueba que otra persona puede repetir. Us
 
 ## 1. Elige la categoría
 
-Agrupa las pruebas por la tarea que resuelven. Un gráfico de reingresos pertenece a **Visualización de datos** porque la prueba evalúa cómo se presenta la información. Si la próxima tarea necesita otra categoría, crea la carpeta cuando tengas el primer ejemplo.
+La carpeta del ejemplo determina en qué tabla aparece la skill. Por ejemplo, la prueba de Roast My Chart está en [`ejemplos/visualizacion-de-datos/roast-my-chart/`](ejemplos/visualizacion-de-datos/roast-my-chart/). Si es la primera skill de una categoría, GitHub crea la tabla y el índice de ejemplos al publicarla.
 
-## 2. Guarda la skill y el ejemplo
+Usa minúsculas, números y guiones para las carpetas. Para personalizar el título de una categoría, escribe un encabezado como `## Visualización de datos` en `ejemplos/<categoria>/README.md`, antes de la tabla.
 
-| Dónde | Qué incluir |
+## 2. Publica los archivos en `main`
+
+Usa el mismo identificador en las tres rutas y en el campo `name` de `SKILL.md`. En este ejemplo es `roast-my-chart`.
+
+| Archivo | Qué incluir |
 | --- | --- |
-| `skills/<nombre>/` | La skill, sus referencias y los avisos de licencia. En el README identifica al autor, enlaza la versión probada y explica cómo usarla. |
-| `ejemplos/<categoria>/<nombre>/` | La instrucción que usaste, el archivo de entrada y un resultado que se pueda verificar. Usa datos simulados o públicos aptos para compartir. |
-| `recursos/<nombre>.png` | Un icono cuadrado para la skill. La tabla lo muestra a 48 × 48 píxeles. |
-| `descargas/<nombre>.zip` | Para Claude en la web, comprime la carpeta de la skill con su `SKILL.md`, archivos de apoyo y licencias. |
-| `ejemplos/<categoria>/README.md` | Una fila con la skill, el ejemplo y los enlaces a la prueba y al código. |
-| [Catálogo principal](README.md) | Una fila en la tabla de su categoría. |
+| [`skills/roast-my-chart/SKILL.md`](skills/roast-my-chart/SKILL.md) | La skill con `name` y `description`. Conserva los archivos de apoyo y las licencias en la misma carpeta. |
+| [`ejemplos/visualizacion-de-datos/roast-my-chart/README.md`](ejemplos/visualizacion-de-datos/roast-my-chart/README.md) | La prueba reproducible con título, instrucción y enlaces a los archivos de entrada y salida. |
+| [`recursos/roast-my-chart.png`](recursos/roast-my-chart.png) | Un ícono cuadrado en PNG. Se muestra a 48 × 48 píxeles. |
 
-Los comandos de instalación incluyen todas las carpetas de `skills/` que contienen una skill válida. Al actualizar una skill, regenera también su ZIP para Claude en la web.
+En el [README de la skill](skills/roast-my-chart/) puedes indicar el nombre visible en el título, la autoría y la versión probada. Para Claude en la web, prepara también el ZIP en `descargas/<nombre>.zip` y regénéralo cuando cambie la skill. Si una licencia impide redistribuirla, enlaza la fuente y publica tu propia prueba.
 
-Para que la skill llegue en la próxima [actualización automática](actualizador/), publícala en `main` como `skills/<nombre>/SKILL.md`. Usa el mismo nombre en el campo `name` y en la carpeta, con minúsculas, números y guiones. El actualizador detecta las carpetas nuevas sin que tengas que cambiar el comando de instalación.
+## 3. Revisa el catálogo automático
 
-Si una licencia no permite redistribuir la skill, enlaza la fuente y publica tu propia prueba. Señala cualquier cambio que hayas hecho al material original.
+[GitHub Actions](https://github.com/CarlosPinto91/EpiSkills/actions/workflows/horario-readme.yml) ordena las skills por nombre, agrupa las filas por categoría y actualiza el [catálogo principal](README.md) y el [índice de ejemplos](ejemplos/visualizacion-de-datos/). El ícono y el nombre abren la carpeta de la skill. **Probar** abre el ejemplo y **Código** abre `SKILL.md`.
 
-## 3. Añade una fila al catálogo
+Si subes los archivos por separado, la fila aparecerá cuando estén la skill, el ícono y el ejemplo. Usa una sola categoría por skill. Al mover el ejemplo a otra categoría, la fila también se mueve. Los cambios manuales entre los marcadores `episkills:inicio` y `episkills:fin` se reemplazan en la próxima generación.
 
-Si la categoría ya existe, copia solo el segundo bloque `<tr>…</tr>` de la plantilla y pégalo antes de `</table>` en esa categoría. Las nuevas skills comparten el encabezado y la tabla. Para abrir otra categoría, usa el bloque completo.
+Por defecto se usan el título de la skill, la primera frase de `description` y el título del ejemplo. Si quieres textos más cortos o una descripción en español, guarda un [`ficha.json`](ejemplos/visualizacion-de-datos/roast-my-chart/ficha.json) junto al README del ejemplo. Cada campo es opcional.
 
-Sustituye `CATEGORIA` y `NOMBRE` por los nombres de las carpetas. El icono y el nombre abren la página de la skill. **Probar** abre el ejemplo con sus archivos y **Código** abre las instrucciones originales. Actualiza también la tabla de ejemplos de la categoría con las rutas relativas a esa carpeta.
-
-```markdown
-## Nombre de la categoría
-
-<table width="100%">
-  <tr>
-    <th width="296" align="left">Skill</th>
-    <th width="420" align="left">¿Para qué sirve?</th>
-    <th width="150" align="left">Enlaces</th>
-  </tr>
-  <tr>
-    <td width="296" valign="middle" nowrap><a href="skills/NOMBRE/"><img src="recursos/NOMBRE.png" width="48" height="48" alt="" align="center"></a> &nbsp; <strong><a href="skills/NOMBRE/">Nombre de la skill</a></strong></td>
-    <td width="420" valign="middle">Describe en una frase la tarea que resuelve.</td>
-    <td width="150" valign="middle" nowrap><a href="ejemplos/CATEGORIA/NOMBRE/">Probar</a>&nbsp;|&nbsp;<a href="skills/NOMBRE/SKILL.md">Código</a></td>
-  </tr>
-</table>
+```json
+{
+  "nombre": "Roast My Chart",
+  "descripcion": "Detecta errores en gráficos y propone correcciones.",
+  "ejemplo": "Reingreso a 30 días con datos simulados de dos grupos."
+}
 ```
+
+La [instalación automática](actualizador/) detecta las skills válidas en `skills/` aunque la fila siga pendiente. Publica los archivos juntos para que la prueba y el ícono estén disponibles desde el principio.
 
 ## 4. Documenta la prueba
 

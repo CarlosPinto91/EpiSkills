@@ -15,6 +15,8 @@ EpiSkills instala todas las skills y activa las **actualizaciones automáticas**
 
 </details>
 
+<!-- episkills:inicio -->
+
 ## Visualización de datos
 
 <table width="100%">
@@ -24,10 +26,12 @@ EpiSkills instala todas las skills y activa las **actualizaciones automáticas**
     <th width="150" align="left">Enlaces</th>
   </tr>
   <tr>
-    <td width="296" valign="middle" nowrap><a href="skills/roast-my-chart/"><img src="recursos/roast-my-chart.png" width="48" height="48" alt="" align="center"></a> &nbsp; <strong><a href="skills/roast-my-chart/">Roast My Chart</a></strong></td>
+    <td width="296" valign="middle" nowrap><a href="skills/roast-my-chart/"><img src="recursos/roast-my-chart.png" width="48" height="48" alt="Roast My Chart" align="center"></a> &nbsp; <strong><a href="skills/roast-my-chart/">Roast My Chart</a></strong></td>
     <td width="420" valign="middle">Detecta errores en gráficos y propone correcciones.</td>
     <td width="150" valign="middle" nowrap><a href="ejemplos/visualizacion-de-datos/roast-my-chart/">Probar</a>&nbsp;|&nbsp;<a href="skills/roast-my-chart/SKILL.md">Código</a></td>
   </tr>
 </table>
+
+<!-- episkills:fin -->
 
 <p align="center"><a href="https://github.com/CarlosPinto91">Carlos Andrés Pinto Díaz</a> &nbsp;·&nbsp; <a href="CONTRIBUTING.md">Cómo añadir una skill</a></p>

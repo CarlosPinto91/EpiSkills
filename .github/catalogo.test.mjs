@@ -1,0 +1,101 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { generate } from './catalogo-readme.mjs';
+
+function repo(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'episkills-catalogo-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const file = name => path.join(root, name);
+  const read = (name = 'README.md') => fs.readFileSync(file(name), 'utf8');
+  const write = (name, body) => {
+    fs.mkdirSync(path.dirname(file(name)), { recursive: true });
+    fs.writeFileSync(file(name), body);
+  };
+  const skill = (id, category) => {
+    write('skills/' + id + '/SKILL.md', '---\nname: ' + id + '\ndescription: >-\n  Calcula tasas\n  por grupo. Otra frase.\n---\n');
+    write('skills/' + id + '/README.md', '# ' + id.toUpperCase() + '\n');
+    write('ejemplos/' + category + '/' + id + '/README.md', '# Prueba de ' + id + '\n');
+    write('recursos/' + id + '.png', 'icono');
+  };
+  write('README.md', '<details>Instalar</details>\n\n<!-- episkills:inicio -->\n<!-- episkills:fin -->\n\nCréditos\n');
+  return { file, read, write, skill, build: () => generate(root) };
+}
+
+test('agrupa por categoría, ordena, conserva los demás bloques y genera enlaces relativos', t => {
+  const { read, write, skill, build } = repo(t);
+  skill('tasas', 'epidemiologia');
+  skill('ajustes', 'epidemiologia');
+  skill('mapas', 'salud-publica');
+  write('ejemplos/salud-publica/README.md', 'Notas propias\n\n## Salud pública y territorio\n');
+  assert.equal(build(), 3);
+  const main = read();
+  assert.ok(main.startsWith('<details>Instalar</details>'));
+  assert.ok(main.endsWith('Créditos\n'));
+  assert.equal(main.match(/<table /g).length, 2);
+  assert.equal(main.match(/>Probar<\/a>/g).length, 3);
+  assert.ok(main.indexOf('## Epidemiología') < main.indexOf('AJUSTES'));
+  assert.ok(main.indexOf('AJUSTES') < main.indexOf('TASAS'));
+  assert.ok(main.indexOf('TASAS') < main.indexOf('## Salud pública y territorio'));
+  assert.ok(main.includes('Calcula tasas por grupo.</td>'));
+  assert.ok(main.includes('src="recursos/tasas.png" width="48" height="48"'));
+  assert.ok(main.includes('href="ejemplos/epidemiologia/tasas/">Probar'));
+  assert.ok(main.includes('href="skills/tasas/SKILL.md">Código'));
+  const index = read('ejemplos/salud-publica/README.md');
+  assert.ok(index.startsWith('Notas propias'));
+  assert.ok(index.includes('Prueba de mapas</td>'));
+  assert.ok(index.includes('href="mapas/">Probar'));
+  assert.ok(index.includes('href="../../skills/mapas/SKILL.md">Código'));
+  assert.equal(build(), 0);
+});
+
+test('las fichas se editan, se escapan los textos y las filas se trasladan o retiran sin duplicados', t => {
+  const { read, write, skill, file, build } = repo(t);
+  skill('prueba', 'mapas');
+  write('ejemplos/mapas/prueba/ficha.json', JSON.stringify({
+    nombre: 'A & B', descripcion: 'Un valor <5 y "otro".', ejemplo: 'Mi ejemplo'
+  }));
+  build();
+  assert.ok(read().includes('A &amp; B'));
+  assert.ok(read().includes('Un valor &lt;5 y &quot;otro&quot;.'));
+  assert.ok(read('ejemplos/mapas/README.md').includes('Mi ejemplo'));
+  fs.mkdirSync(file('ejemplos/bioestadistica'));
+  fs.renameSync(file('ejemplos/mapas/prueba'), file('ejemplos/bioestadistica/prueba'));
+  write('ejemplos/bioestadistica/prueba/ficha.json', '{"descripcion":"Texto revisado."}');
+  build();
+  assert.ok(read().includes('## Bioestadística'));
+  assert.ok(read().includes('Texto revisado.'));
+  assert.equal(read().match(/>Probar<\/a>/g).length, 1);
+  assert.ok(!read('ejemplos/mapas/README.md').includes('prueba/'));
+  fs.unlinkSync(file('skills/prueba/SKILL.md'));
+  build();
+  assert.ok(!read().includes('<table'));
+  assert.ok(!read('ejemplos/bioestadistica/README.md').includes('prueba/'));
+});
+
+test('espera el ícono y el ejemplo y protege el catálogo si hay conflictos o faltan marcadores', t => {
+  const warning = t.mock.method(console, 'warn', () => {});
+  const { read, write, skill, file, build } = repo(t);
+  skill('tasas', 'medidas');
+  fs.unlinkSync(file('recursos/tasas.png'));
+  fs.unlinkSync(file('ejemplos/medidas/tasas/README.md'));
+  build();
+  assert.ok(!read().includes('>Probar'));
+  write('ejemplos/medidas/tasas/README.md', '# Prueba');
+  build();
+  assert.ok(!read().includes('>Probar'));
+  assert.equal(warning.mock.callCount(), 2);
+  write('recursos/tasas.png', 'icono');
+  build();
+  const last = read();
+  assert.ok(last.includes('>Probar'));
+  write('ejemplos/otra/tasas/README.md', '# Duplicado');
+  assert.throws(build, /dos categorías/);
+  assert.equal(read(), last);
+  fs.unlinkSync(file('ejemplos/otra/tasas/README.md'));
+  write('README.md', 'Contenido sin marcadores');
+  assert.throws(build, /marcadores/);
+  assert.equal(read(), 'Contenido sin marcadores');
+});

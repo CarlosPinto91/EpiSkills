@@ -2,6 +2,8 @@
 
 ## Visualización de datos
 
+<!-- episkills:inicio -->
+
 <table width="100%">
   <tr>
     <th width="296" align="left">Skill</th>
@@ -9,8 +11,10 @@
     <th width="150" align="left">Enlaces</th>
   </tr>
   <tr>
-    <td width="296" valign="middle" nowrap><a href="../../skills/roast-my-chart/"><img src="../../recursos/roast-my-chart.png" width="48" height="48" alt="" align="center"></a> &nbsp; <strong><a href="../../skills/roast-my-chart/">Roast My Chart</a></strong></td>
+    <td width="296" valign="middle" nowrap><a href="../../skills/roast-my-chart/"><img src="../../recursos/roast-my-chart.png" width="48" height="48" alt="Roast My Chart" align="center"></a> &nbsp; <strong><a href="../../skills/roast-my-chart/">Roast My Chart</a></strong></td>
     <td width="420" valign="middle">Reingreso a 30 días con datos simulados de dos grupos.</td>
     <td width="150" valign="middle" nowrap><a href="roast-my-chart/">Probar</a>&nbsp;|&nbsp;<a href="../../skills/roast-my-chart/SKILL.md">Código</a></td>
   </tr>
 </table>
+
+<!-- episkills:fin -->
