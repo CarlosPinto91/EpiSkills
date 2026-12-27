@@ -15,8 +15,11 @@ Agrupa las pruebas por la tarea que resuelven. Un gráfico de reingresos pertene
 | `skills/<nombre>/` | La skill, sus referencias y los avisos de licencia. En el README identifica al autor, enlaza la versión probada y explica cómo usarla. |
 | `ejemplos/<categoria>/<nombre>/` | La instrucción que usaste, el archivo de entrada y un resultado que se pueda verificar. Usa datos simulados o públicos aptos para compartir. |
 | `recursos/<nombre>.png` | Un icono cuadrado para la skill. La tabla lo muestra a 48 × 48 píxeles. |
+| `descargas/<nombre>.zip` | Para Claude en la web, comprime la carpeta de la skill con su `SKILL.md`, archivos de apoyo y licencias. Enlaza el ZIP en las opciones de instalación del catálogo. |
 | `ejemplos/<categoria>/README.md` | Una fila con la skill, el ejemplo y los enlaces a la prueba y al código. |
 | [Catálogo principal](README.md) | Una fila en la tabla de su categoría. |
+
+Los comandos de instalación incluyen todas las carpetas de `skills/` que contienen una skill válida. Al actualizar una skill, regenera también su ZIP para Claude en la web.
 
 Si una licencia no permite redistribuir la skill, enlaza la fuente y publica tu propia prueba. Señala cualquier cambio que hayas hecho al material original.
 
