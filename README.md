@@ -1,6 +1,6 @@
 <p align="center"><img src="recursos/episkills.png" width="100%" alt="EpiSkills · Epidemiología, salud pública y bioestadística"></p>
 
-En **EpiSkills** comparto las skills/habilidades de IA que pruebo en epidemiología, salud pública y bioestadística. Cada una incluye un ejemplo con los archivos y la instrucción que usé para que puedas repetir la prueba.
+En **EpiSkills** comparto las skills/habilidades de IA que he probado en epidemiología, salud pública y bioestadística. Cada una incluye un ejemplo con los archivos y la instrucción que usé para que puedas repetir la prueba.
 
 ## Visualización de datos
 
