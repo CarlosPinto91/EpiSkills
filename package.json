@@ -1,0 +1,18 @@
+{
+  "name": "episkills",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Suscripción local a las skills de EpiSkills para Codex y Claude Code",
+  "bin": {
+    "episkills": "actualizador/cli.mjs"
+  },
+  "files": [
+    "actualizador/"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/actualizador.test.mjs"
+  }
+}
