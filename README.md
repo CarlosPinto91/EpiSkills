@@ -4,21 +4,13 @@ En **EpiSkills** comparto las skills/habilidades de IA que he probado en epidemi
 
 ### Instalar todas las skills en Codex o Claude
 
-Con [Node.js](https://nodejs.org/es/download) y [Git](https://git-scm.com/downloads) instalados, abre la terminal en la carpeta de tu proyecto. Después de `-a`, deja `codex` para Codex, `claude-code` para Claude Code o ambos.
-
-```bash
-npx skills add CarlosPinto91/EpiSkills -s "*" -a codex claude-code --copy -p
-```
-
-### Recibir nuevas skills automáticamente
-
-Ejecuta este comando una vez en la carpeta de tu proyecto y elige **Codex**, **Claude Code** o **ambos**. También funciona si ya instalaste EpiSkills.
+Con [Node.js 20 o posterior](https://nodejs.org/es/download) y [Git](https://git-scm.com/downloads) instalados, ejecuta este comando una vez en la carpeta de tu proyecto y elige **Codex**, **Claude Code** o **ambos**.
 
 ```bash
 npx "github:CarlosPinto91/EpiSkills#auto-v1.0.0" activar
 ```
 
-EpiSkills instala las skills actuales y revisa si hay novedades todos los días a las **10:00** (hora local). [Consultar el estado o desactivar las actualizaciones](actualizador/).
+EpiSkills instala todas las skills y activa las **actualizaciones automáticas**. Cada día a las 10:00 (hora local) descarga las nuevas skills y las mejoras disponibles. [Gestionar las actualizaciones](actualizador/).
 
 ## Visualización de datos
 
