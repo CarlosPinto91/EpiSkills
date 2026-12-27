@@ -11,7 +11,7 @@ Con [Node.js 20 o posterior](https://nodejs.org/es/download) y [Git](https://git
 npx CarlosPinto91/EpiSkills
 ```
 
-EpiSkills instala todas las skills y activa las **actualizaciones automáticas**. Cada **jueves a las 11:00 a. m.** (hora local) descarga las nuevas skills y las mejoras disponibles. [Gestionar las actualizaciones](actualizador/).
+EpiSkills instala todas las skills y activa las **actualizaciones automáticas**. Las novedades se descargan según el [horario semanal](horario.json), en la hora local de tu equipo. [Gestionar las actualizaciones](actualizador/).
 
 </details>
 

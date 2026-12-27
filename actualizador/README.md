@@ -12,9 +12,9 @@ npx CarlosPinto91/EpiSkills
 
 Si npm pide confirmación, acepta la instalación del paquete. Elige **1** para Codex, **2** para Claude Code o **3** para ambos. Pulsa Enter sin elegir para cancelar. También puedes añadir `codex`, `claude` o `ambos` al final del comando para saltarte el menú.
 
-El comando instala todas las skills y programa una revisión **cada jueves a las 11:00 a. m.**, hora local. Actívalo una vez por proyecto y por equipo. Si cambias de herramienta, se conservan las copias de la anterior.
+El comando instala todas las skills y programa una revisión según el [horario semanal de EpiSkills](../horario.json), en la hora local de tu equipo. Actívalo una vez por proyecto y por equipo. Si cambias de herramienta, se conservan las copias de la anterior.
 
-**Si ya tenías actualizaciones diarias**, vuelve a ejecutar el comando una vez en el mismo proyecto y elige tu herramienta. EpiSkills sustituirá la tarea diaria por la semanal y conservará tus cambios locales.
+**Si instalaste la versión 1.0 o 1.1**, el horario quedó fijo en tu equipo. Ejecuta el comando una última vez en cada proyecto y elige tu herramienta. Desde la versión 1.2, los cambios de horario se aplican automáticamente.
 
 | Herramienta | Carpeta dentro del proyecto |
 | --- | --- |
@@ -23,9 +23,17 @@ El comando instala todas las skills y programa una revisión **cada jueves a las
 
 La actualización funciona aunque las aplicaciones estén cerradas. Para usar una skill recién descargada, abre una sesión nueva en el proyecto. Claude en la web requiere una instalación manual.
 
+## Cómo cambia el horario
+
+En cada revisión, EpiSkills descarga las novedades y consulta [`horario.json`](../horario.json) en la rama `main`. Si el horario cambió, ajusta la misma tarea para las próximas revisiones. Por ejemplo, si el horario pasa del jueves al domingo, el equipo se entera en la revisión del jueves y vuelve a revisar el domingo. Puedes adelantar la consulta con `actualizar`.
+
+Para cambiar el horario de todo el catálogo, edita únicamente [`horario.json`](../horario.json) y guarda el cambio en `main`. Usa `dia` para el día de la semana en español y `hora` para la hora local en formato de 24 horas, de `00:00` a `23:59`. Cada equipo usa su propia zona horaria.
+
+El archivo solo admite esos dos campos. Si falta o contiene datos inválidos, EpiSkills conserva el último horario válido y registra un aviso en `estado`. En una instalación nueva sin horario válido, usa el jueves a las 11:00 a. m. hasta la siguiente revisión.
+
 ## Consultar el estado
 
-Ejecuta los siguientes comandos desde la misma carpeta del proyecto. Este muestra las herramientas elegidas, el identificador de la tarea y el resultado de la última revisión, incluidos los errores y los archivos que se conservaron.
+Ejecuta los siguientes comandos desde la misma carpeta del proyecto. Este muestra las herramientas elegidas, el horario local, si se siguen los cambios de GitHub y el resultado de la última revisión.
 
 ```bash
 npx CarlosPinto91/EpiSkills estado

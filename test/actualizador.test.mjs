@@ -6,6 +6,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { plan, manage } from '../actualizador/cli.mjs';
 import { timer } from '../actualizador/timer.mjs';
+import { parseSchedule, weekly } from '../actualizador/schedule.mjs';
 import { catalog, sync, REPO } from '../actualizador/sync.mjs';
 
 function sandbox(t) {
@@ -23,6 +24,15 @@ function fixture(t) {
   const tree = {sha:'a'.repeat(40), tree:[], truncated:false};
   const base = 'https://raw.githubusercontent.com/' + REPO + '/' + tree.sha + '/';
   const digest = s => createHash('sha1').update(s).digest('hex');
+  const schedule = data => {
+    tree.tree = tree.tree.filter(item => item.path !== 'horario.json');
+    if (data === null) return;
+    const buf = Buffer.from(typeof data === 'string' ? data : JSON.stringify(data));
+    const sha = digest(Buffer.concat([Buffer.from('blob ' + buf.length + '\0'),buf]));
+    tree.tree.push({path:'horario.json',type:'blob',mode:'100644',size:buf.length,sha});
+    store.set(base+'horario.json',buf);
+  };
+  schedule({dia:'jueves',hora:'11:00'});
   const add = (name, text) => {
     const dir = 'skills/' + name;
     tree.tree = tree.tree.filter(item => !item.path.startsWith(dir));
@@ -42,7 +52,7 @@ function fixture(t) {
     assert.ok(store.has(url), 'Ruta inesperada: ' + url);
     return new Response(store.get(url));
   });
-  return { add, tree };
+  return { add, tree, schedule };
 }
 
 test('dos agentes, una tarea, publicaciones nuevas, cambios locales y baja sin borrar', async t => {
@@ -154,7 +164,7 @@ test('si cambian el destino por un enlace durante la descarga, no escribe fuera 
   fs.mkdirSync(job.folder,{recursive:true});
   let changed=false;
   t.mock.method(globalThis,'fetch',async url=>{
-    if (!changed && url.startsWith('https://raw.githubusercontent.com/')) {
+    if (!changed && url.startsWith('https://raw.githubusercontent.com/') && url.includes('/skills/')) {
       fs.rmdirSync(dir);
       fs.symlinkSync(home,dir,process.platform==='win32'?'junction':'dir');
       changed=true;
@@ -199,6 +209,96 @@ test('al activar de nuevo sustituye el horario anterior una sola vez y conserva 
   assert.deepEqual(calls.at(-1),[false,false]);
 });
 
+test('el horario publicado en el repositorio es válido',()=>{
+  const data=fs.readFileSync(new URL('../horario.json',import.meta.url));
+  assert.ok(data.length <= 1024);
+  weekly(parseSchedule(JSON.parse(data.toString('utf8'))));
+});
+
+test('solo se admiten un día de la semana y una hora local válida',()=>{
+  for (const [index,dia] of ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'].entries()) {
+    const value=weekly(parseSchedule({dia,hora:'00:09'}));
+    assert.deepEqual([value.index,value.hour,value.minute],[index,0,9]);
+  }
+  assert.equal(parseSchedule({dia:'SABADO',hora:'23:59'}),'Sat 23:59');
+  for (const hora of ['12:00\n','3:00','24:00','09:60','* * * * *',7,null]) {
+    assert.throws(()=>parseSchedule({dia:'lunes',hora}));
+  }
+  assert.throws(()=>weekly('Sun 10:00\nExecStart=otro'));
+});
+
+test('una tarea semanal adopta un cambio de GitHub sin reinstalar ni tocar los destinos',async t=>{
+  const {job,file}=sandbox(t);
+  const {add,schedule}=fixture(t);
+  schedule({dia:'sábado',hora:'08:05'});
+  add('tasas','una');
+  const calls=[];
+  const run=(j,on)=>calls.push([on,j.previous,j.schedule]);
+  await manage(job,'activar','codex',run);
+  const read=()=>JSON.parse(fs.readFileSync(path.join(job.folder,'config.json'),'utf8'));
+  assert.equal(read().schedule,'Sat 08:05');
+  assert.ok(fs.existsSync(path.join(job.folder,'schedule.mjs')));
+  schedule({dia:'domingo',hora:'18:45'});
+  add('mapas','nueva');
+  await manage(job,'tarea',null,run);
+  await manage(job,'tarea',null,run);
+  assert.deepEqual(calls,[[true,undefined,'Sat 08:05'],[true,'Sat 08:05','Sun 18:45']]);
+  assert.equal(read().schedule,'Sun 18:45');
+  assert.ok(fs.existsSync(file('.agents','mapas')));
+  assert.ok(!fs.existsSync(file('.claude','mapas')));
+  schedule({dia:'lunes',hora:'00:00'});
+  await manage(job,'actualizar',null,run);
+  await manage(job,'desactivar',null,run);
+  assert.deepEqual(calls.slice(-2),[[true,'Sun 18:45','Mon 00:00'],[false,undefined,'Mon 00:00']]);
+  await manage(job,'tarea',null,run);
+  assert.equal(calls.length,4);
+});
+
+test('un horario ausente, corrupto o inseguro no impide la sincronización',async t=>{
+  const {job,file}=sandbox(t);
+  const {add,schedule,tree}=fixture(t);
+  schedule({dia:'viernes',hora:'02:15'});
+  add('tasas','una');
+  const calls=[];
+  const run=j=>calls.push(j.schedule);
+  await manage(job,'activar','codex',run);
+  add('mapas','nueva');
+  for (const data of [null,'{','x'.repeat(1025),{dia:'todos',hora:'02:15'},
+    {dia:'jueves',hora:'11:00',comando:'otro'},{dia:'lunes',hora:'24:00'}]) {
+    schedule(data);
+    await manage(job,'tarea',null,run);
+    assert.ok(JSON.parse(fs.readFileSync(path.join(job.folder,'ultima.json'),'utf8')).scheduleWarning);
+  }
+  schedule({dia:'martes',hora:'04:55'});
+  tree.tree.at(-1).sha='0'.repeat(40);
+  await manage(job,'tarea',null,run);
+  assert.deepEqual(calls,['Fri 02:15']);
+  assert.ok(fs.existsSync(file('.agents','mapas')));
+  const config=JSON.parse(fs.readFileSync(path.join(job.folder,'config.json'),'utf8'));
+  assert.equal(config.schedule,'Fri 02:15');
+});
+
+test('la instalación semanal fija se migra una vez y reintenta un cambio fallido',async t=>{
+  const {job}=sandbox(t);
+  const {add,schedule}=fixture(t);
+  add('mapas','una');
+  fs.mkdirSync(job.folder,{recursive:true});
+  const config=path.join(job.folder,'config.json');
+  const read=()=>JSON.parse(fs.readFileSync(config,'utf8'));
+  fs.writeFileSync(config,JSON.stringify({project:job.project,enabled:true,node:job.node,agents:['codex'],schedule:'Thu 11:00'}));
+  const calls=[];
+  const run=(j,on)=>calls.push([on,Boolean(j.fixed),j.schedule]);
+  await manage(job,'activar','codex',run);
+  await manage(job,'activar','codex',run);
+  assert.deepEqual(calls,[[false,true,'Thu 11:00'],[true,false,'Thu 11:00']]);
+  assert.equal(read().followSchedule,true);
+  schedule({dia:'martes',hora:'09:30'});
+  await assert.rejects(manage(job,'tarea',null,()=>{throw Error('fallo de prueba')}),/incompleta/);
+  assert.equal(read().schedule,'Thu 11:00');
+  await manage(job,'tarea',null,run);
+  assert.equal(read().schedule,'Tue 09:30');
+});
+
 test('los jueves a las 11 en hora local para Windows, macOS y Linux sin registrar tareas reales', t=>{
   const {job,home}=sandbox(t);
   const calls=[];
@@ -207,19 +307,43 @@ test('los jueves a las 11 en hora local para Windows, macOS y Linux sin registra
     const j={...job,platform,uid:501,xdg:path.join(home,'config'),node:'/un lugar/Código & datos/node'};
     timer(j,true,run);
     if (platform==='win32') {
-      assert.match(calls.at(-1)[1].at(-1),/-Weekly -WeeksInterval 1 -DaysOfWeek Thursday -At '11:00'/);
+      assert.match(calls.at(-1)[1].at(-1),/-Weekly -WeeksInterval 1 -DaysOfWeek/);
+      const {EPI_DAY,EPI_HOUR,EPI_MINUTE}=calls.at(-1)[2];
+      assert.deepEqual([EPI_DAY,EPI_HOUR,EPI_MINUTE],['4','11','0']);
       assert.equal(calls.at(-1)[2].EPI_LEGACY,'0');
       assert.equal(calls.at(-1)[2].EPI_FILE,job.entry);
     } else if(platform==='darwin') {
       const file=calls.at(-1)[1].at(-1);
-      assert.match(fs.readFileSync(file,'utf8'),/Código &amp; datos/);
+      assert.match(fs.readFileSync(calls.at(-2)[1].at(-1),'utf8'),/Código &amp; datos/);
+      assert.match(fs.readFileSync(file,'utf8'),/kickstart/);
       assert.ok(fs.readFileSync(file,'utf8').includes('<key>Weekday</key><integer>4</integer><key>Hour</key><integer>11</integer><key>Minute</key><integer>0</integer>'));
     } else {
       const p=path.join(j.xdg,'systemd','user',job.label);
       assert.ok(fs.readFileSync(p+'.timer','utf8').includes('OnCalendar=Thu *-*-* 11:00:00\n'));
       assert.match(fs.readFileSync(p+'.service','utf8'),/ExecStart="\/un lugar/);
     }
-    timer(j,false,run);
+    const next={...j,schedule:'Sun 00:07'};
+    const change={...next,previous:'Thu 11:00'};
+    if (platform==='win32') {
+      timer(change,true,run);
+      const {EPI_DAY,EPI_HOUR,EPI_MINUTE,EPI_ACTION}=calls.at(-1)[2];
+      assert.deepEqual([EPI_DAY,EPI_HOUR,EPI_MINUTE,EPI_ACTION],['0','0','7','retime']);
+      assert.match(calls.at(-1)[1].at(-1),/Set-ScheduledTask/);
+    } else {
+      const mac=platform==='darwin';
+      const file=mac ? calls.at(-1)[1].at(-1) : path.join(j.xdg,'systemd','user',job.label+'.timer');
+      const orig=fs.readFileSync(file,'utf8');
+      let fail=true;
+      assert.throws(()=>timer(change,true,(exe,args)=>{
+        if (fail && args.includes(mac?'bootstrap':'restart')) {fail=false; throw Error('fallo de prueba');}
+      }),/fallo de prueba/);
+      assert.equal(fs.readFileSync(file,'utf8'),orig);
+      timer(change,true,run);
+      const result=fs.readFileSync(file,'utf8');
+      assert.ok(result.includes(mac ? '<key>Weekday</key><integer>0</integer><key>Hour</key><integer>0</integer><key>Minute</key><integer>7</integer>' : 'OnCalendar=Sun *-*-* 00:07:00'));
+      assert.ok(calls.at(-1)[1].includes(mac?'bootstrap':'restart'));
+    }
+    timer(next,false,run);
   }
   assert.ok(calls.some(c=>c[1].includes('bootout')));
   assert.ok(calls.some(c=>c[1].includes('disable')));
@@ -241,7 +365,13 @@ test('reconoce las definiciones de la versión anterior solo al dar de baja',t=>
     }
     const mac=platform==='darwin';
     const file=mac ? calls.at(-1)[1].at(-1) : path.join(j.xdg,'systemd','user',job.label+'.timer');
-    const weekly=fs.readFileSync(file,'utf8');
+    let weekly=fs.readFileSync(file,'utf8');
+    if (mac) {
+      // The old launch agent ran the CLI directly.
+      const worker=fs.readFileSync(calls.at(-2)[1].at(-1),'utf8');
+      weekly=weekly.replace(/<array>.*<\/array>/,()=>worker.match(/<array>.*<\/array>/)[0]);
+      fs.writeFileSync(file,weekly);
+    }
     const count=calls.length;
     assert.throws(()=>timer(j,false,run),/modificado/);
     assert.equal(calls.length,count);

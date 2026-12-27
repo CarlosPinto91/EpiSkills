@@ -1,6 +1,7 @@
 import * as fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { parseSchedule } from './schedule.mjs';
 
 export const REPO = 'CarlosPinto91/EpiSkills';
 export const agents = new Map([['codex', '.agents'], ['claude', '.claude']]);
@@ -27,9 +28,9 @@ export function directory(dir) {
   return dir;
 }
 
-async function download(url) {
+async function download(url, limit = MAX_BYTES) {
   const response = await fetch(url, {
-    headers: { 'User-Agent': 'EpiSkills/1.0' },
+    headers: { 'User-Agent': 'EpiSkills/1.2' },
     redirect: 'error', signal: AbortSignal.timeout(25000)
   });
   if (!response.ok) throw Error('GitHub respondió HTTP ' + response.status);
@@ -37,7 +38,7 @@ async function download(url) {
   let size = 0;
   for await (const chunk of response.body) {
     size += chunk.length;
-    if (size > MAX_BYTES) throw Error('Descarga demasiado grande.');
+    if (size > limit) throw Error('Descarga demasiado grande.');
     chunks.push(chunk);
   }
   return Buffer.concat(chunks);
@@ -80,18 +81,33 @@ export async function catalog() {
     skills.push({ name, revision, files });
   }
   if (!skills.length) throw Error('No se encontró ninguna skill en el catálogo.');
-  return { commit: tree.sha, skills };
+  const result = { commit: tree.sha, skills };
+  // A bad schedule must not block skill downloads or reset the last good time.
+  try {
+    const file = tree.tree.find(entry => entry.path === 'horario.json');
+    if (file?.type !== 'blob' || file.mode !== '100644' || !sha.test(file.sha)
+      || !Number.isSafeInteger(file.size) || file.size < 1 || file.size > 1024) throw Error('Archivo ausente o no válido.');
+    const data = await verifiedFile(file, tree.sha);
+    result.schedule = parseSchedule(JSON.parse(data.toString('utf8')));
+  } catch {
+    result.scheduleWarning = 'No se pudo validar horario.json. Se mantiene el horario local.';
+  }
+  return result;
+}
+
+async function verifiedFile(file, commit) {
+  const url = 'https://raw.githubusercontent.com/' + REPO + '/' + commit + '/'
+    + file.path.split('/').map(encodeURIComponent).join('/');
+  const buf = await download(url, file.size);
+  const id = createHash('sha1').update('blob ' + buf.length + '\0').update(buf).digest('hex');
+  if (file.size !== buf.length || file.sha !== id) throw Error('Descarga incompleta de ' + file.path);
+  return buf;
 }
 
 async function loadFiles(skill, commit) {
   const data = new Map();
   for (const file of skill.files) {
-    const url = 'https://raw.githubusercontent.com/' + REPO + '/' + commit + '/'
-      + file.path.split('/').map(encodeURIComponent).join('/');
-    const buf = await download(url);
-    const id = createHash('sha1').update('blob ' + buf.length + '\0').update(buf).digest('hex');
-    if (file.size !== buf.length || file.sha !== id) throw Error('Descarga incompleta de ' + file.path);
-    data.set(file.parts.join('/'), buf);
+    data.set(file.parts.join('/'), await verifiedFile(file, commit));
   }
   const meta = data.get('SKILL.md').toString('utf8').match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
   if (!meta || !new RegExp('^name:\\s*["\']?' + skill.name + '["\']?\\s*$', 'm').test(meta[1])) {

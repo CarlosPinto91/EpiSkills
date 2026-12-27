@@ -7,11 +7,11 @@ import { createHash } from 'node:crypto';
 import { createInterface } from 'node:readline/promises';
 import { agents, catalog, directory, readJSON, writeJSON, sync } from './sync.mjs';
 import { timer } from './timer.mjs';
+import { DEFAULT_SCHEDULE, weekly } from './schedule.mjs';
 
 const script = fileURLToPath(import.meta.url);
 const choices = new Map([['codex',['codex']], ['claude',['claude']], ['ambos',['codex','claude']]]);
 const usage = 'npx CarlosPinto91/EpiSkills [codex|claude|ambos|estado|actualizar|desactivar]';
-const weekly = 'jueves a las 11:00 (hora local)';
 
 export function plan(project, home = os.homedir()) {
   project = fs.realpathSync(project);
@@ -26,7 +26,7 @@ async function select(value) {
   if (!value && process.stdin.isTTY) {
     const io = createInterface({ input: process.stdin, output: process.stdout });
     try {
-      console.log('EpiSkills instalará todas las skills en este proyecto y las revisará los ' + weekly + '.');
+      console.log('EpiSkills instalará todas las skills y seguirá el horario semanal publicado en GitHub.');
       const input = await io.question('1. Codex   2. Claude Code   3. Ambos   (Enter para cancelar) > ');
       if (!input.trim()) return null;
       value = ({1:'codex', 2:'claude', 3:'ambos'})[input.trim()] ?? input.trim();
@@ -42,6 +42,8 @@ function printReport(report) {
   console.log('Última revisión: ' + report.date);
   if (report.commit) console.log('Versión de main: ' + report.commit.slice(0,10));
   console.log('Instaladas o actualizadas: ' + (report.updated.join(', ') || 'ninguna'));
+  if (report.scheduleWarning) console.warn(report.scheduleWarning);
+  if (report.scheduleChange) console.log('Nuevo horario: cada ' + weekly(report.scheduleChange).label + '.');
   for (const msg of report.skipped) console.log('Se conservó ' + msg);
   for (const msg of report.errors) console.error(msg);
 }
@@ -56,6 +58,22 @@ function lock(folder) {
     throw err;
   }
   return () => fs.unlinkSync(file);
+}
+
+function task(job, config) {
+  return { ...job, node: config.node, xdg: config.xdg, schedule: config.schedule,
+    legacy: !config.schedule, fixed: !config.followSchedule };
+}
+
+function reschedule(job, config, file, next, schedule) {
+  weekly(next);
+  const current = task(job, config);
+  schedule({ ...current, previous: config.schedule, schedule: next }, true);
+  try { writeJSON(file, { ...config, schedule: next }); }
+  catch (err) {
+    schedule({ ...current, previous: next }, true);
+    throw err;
+  }
 }
 
 export async function manage(job, action, target, schedule = timer, source = catalog) {
@@ -82,15 +100,17 @@ export async function manage(job, action, target, schedule = timer, source = cat
     if (prev && prev.project !== project) throw Error('La configuración corresponde a otro proyecto.');
     if (action === 'estado') {
       console.log('Suscripción: ' + (prev?.enabled ? prev.agents.join(' + ') : 'inactiva'));
-      if (prev?.enabled) console.log(prev.schedule === 'Thu 11:00'
-        ? 'Revisión los ' + weekly + '.'
-        : 'Horario anterior. Ejecuta npx CarlosPinto91/EpiSkills para cambiarlo a los ' + weekly + '.');
+      if (prev?.enabled) {
+        console.log(prev.schedule ? 'Revisión cada ' + weekly(prev.schedule).label + '.' : 'Revisión diaria.');
+        console.log(prev.followSchedule ? 'Horario automático de GitHub (horario.json).'
+          : 'Horario fijo. Ejecuta npx CarlosPinto91/EpiSkills una vez para recibir los cambios de horario.');
+      }
       console.log('Identificador: ' + label + '\nProyecto: ' + project + '\nEstado local: ' + folder);
       printReport(readJSON(last, null));
       return;
     }
     function deactivate() {
-      schedule({ ...job, node: prev.node, xdg: prev.xdg, legacy: !prev.schedule }, false);
+      schedule(task(job, prev), false);
       writeJSON(configFile, { ...prev, enabled: false });
     }
     if (action === 'desactivar') {
@@ -101,30 +121,32 @@ export async function manage(job, action, target, schedule = timer, source = cat
     let config = prev;
     let remote;
     if (action === 'activar') {
-      const migrate = prev?.enabled && !prev.schedule;
+      const migrate = prev?.enabled && !prev.followSchedule;
       const register = !prev?.enabled || migrate;
       if (!register && prev.node !== job.node) throw Error('Cambió Node.js. Desactiva y vuelve a activar.');
       remote = await source();
-      // v1.0 saved the daily task locally. Only a new activation may replace it.
+      const selected = register ? remote.schedule ?? prev?.schedule ?? DEFAULT_SCHEDULE : prev.schedule;
+      weekly(selected);
+      // Both v1.0 (daily) and v1.1 (weekly) have a fixed local worker.
       if (migrate) deactivate();
       if (register) {
         // The scheduler uses this reviewed version, never an updater downloaded from main.
-        for (const name of ['cli.mjs','sync.mjs','timer.mjs']) {
+        for (const name of ['cli.mjs','sync.mjs','timer.mjs','schedule.mjs']) {
           const dest = path.join(folder, name);
           const temp = dest + '.' + process.pid;
           fs.copyFileSync(path.join(path.dirname(script), name), temp, fs.constants.COPYFILE_EXCL);
           fs.renameSync(temp, dest);
         }
-        schedule(job, true);
+        schedule({ ...job, schedule: selected }, true);
       }
       config = { project, enabled: true, agents: target, node: job.node,
-        xdg: register ? job.xdg : prev.xdg, schedule: 'Thu 11:00' };
+        xdg: register ? job.xdg : prev.xdg, schedule: selected, followSchedule: true };
       try { writeJSON(configFile, config); }
       catch (error) {
-        if (register) schedule(job, false);
+        if (register) schedule(task(job, config), false);
         throw error;
       }
-      console.log('Suscripción activa: ' + target.join(' + ') + '. Revisión los ' + weekly + ' en ' + project);
+      console.log('Suscripción activa: ' + target.join(' + ') + '. Revisión cada ' + weekly(selected).label + ' en ' + project);
     }
     if (!config?.enabled) {
       if (action === 'tarea') return;
@@ -132,8 +154,17 @@ export async function manage(job, action, target, schedule = timer, source = cat
     }
     if (!config.agents?.length || !config.agents.every(agent => agents.has(agent))) throw Error('Destino no válido.');
     let report;
-    try { report = await sync(config, folder, remote ? async () => remote : source); }
-    catch (err) { report = { updated: [], skipped: [], errors: [err.message] }; }
+    try {
+      remote ??= await source();
+      report = await sync(config, folder, () => remote);
+      if (remote.scheduleWarning) report.scheduleWarning = remote.scheduleWarning;
+      if (config.followSchedule && remote.schedule && remote.schedule !== config.schedule) {
+        try {
+          reschedule(job, config, configFile, remote.schedule, schedule);
+          report.scheduleChange = remote.schedule;
+        } catch (err) { report.errors.push('No se pudo cambiar el horario: ' + err.message); }
+      }
+    } catch (err) { report = { updated: [], skipped: [], errors: [err.message] }; }
     report.date = new Date().toISOString();
     writeJSON(last, report);
     printReport(report);
