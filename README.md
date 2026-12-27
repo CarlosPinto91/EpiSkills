@@ -1,4 +1,4 @@
-<p align="center"><img src="recursos/episkills.png" width="100%" alt="EpiSkills · Epidemiología, salud pública y bioestadística"></p>
+<p align="center"><img src="recursos/episkills-andes.webp" width="100%" alt="EpiSkills. Un oso de anteojos examina con una lupa los puntos de un mapa frente a una ciudad andina."></p>
 
 En **EpiSkills** comparto las skills/habilidades de IA que he probado en epidemiología, salud pública y bioestadística. Cada una incluye un ejemplo con los archivos y la instrucción que usé para que puedas repetir la prueba.
 
