@@ -1,4 +1,4 @@
-[EpiTeca](../../) / [Visualización de datos](../../ejemplos/visualizacion-de-datos/)
+[EpiSkills](../../) / [Visualización de datos](../../ejemplos/visualizacion-de-datos/)
 
 # Roast My Chart
 
@@ -21,10 +21,10 @@ La revisión también indica qué funciona y qué queda por comprobar. Si compar
 Con Node.js y la [CLI de Skills](https://github.com/vercel-labs/skills), ejecuta este comando en la carpeta de tu proyecto.
 
 ```bash
-npx skills add CarlosPinto91/epiteca --skill roast-my-chart
+npx skills add CarlosPinto91/EpiSkills --skill roast-my-chart
 ```
 
-Para instalarla manualmente, [descarga EpiTeca en ZIP](https://github.com/CarlosPinto91/epiteca/archive/refs/heads/main.zip), descomprime el archivo y copia la carpeta completa `skills/roast-my-chart` al directorio de skills de tu agente. Conserva la subcarpeta `references` para que pueda leer las fichas.
+Para instalarla manualmente, [descarga EpiSkills en ZIP](https://github.com/CarlosPinto91/EpiSkills/archive/refs/heads/main.zip), descomprime el archivo y copia la carpeta completa `skills/roast-my-chart` al directorio de skills de tu agente. Conserva la subcarpeta `references` para que pueda leer las fichas.
 
 ## Autoría y licencias
 

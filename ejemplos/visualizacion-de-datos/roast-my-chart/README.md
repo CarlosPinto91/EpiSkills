@@ -1,4 +1,4 @@
-[EpiTeca](../../../) / [Visualización de datos](../) / [Roast My Chart](../../../skills/roast-my-chart/)
+[EpiSkills](../../../) / [Visualización de datos](../) / [Roast My Chart](../../../skills/roast-my-chart/)
 
 # Reingreso a 30 días
 

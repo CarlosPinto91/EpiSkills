@@ -1,15 +1,16 @@
-[EpiTeca](../../) / Categorías
+[EpiSkills](../../) / Ejemplos
 
-# Visualización de datos
+## Visualización de datos
 
-Aquí reúno las skills que pruebo para presentar datos de salud en gráficos, mapas y tableros.
-
-## Revisión de figuras
-
-### [Roast My Chart](../../skills/roast-my-chart/) · Yan Holtz
-
-¿Puede un detalle del diseño cambiar la interpretación de una figura? En esta prueba, el punto de partida del eje vertical cambia la diferencia que percibimos entre dos porcentajes.
-
-[![Reingreso a 30 días en dos grupos de 1.000 pacientes. La diferencia entre el 10 % y el 11 % se ve exagerada cuando el eje empieza en el 9 %.](roast-my-chart/comparacion.png)](roast-my-chart/)
-
-**[Abrir el ejemplo con datos simulados](roast-my-chart/)** · [Consultar la skill](../../skills/roast-my-chart/SKILL.md) · [Ver las fichas](../../skills/roast-my-chart/references/caveats/)
+<table width="100%">
+  <tr>
+    <th width="296" align="left">Skill</th>
+    <th width="420" align="left">Ejemplo</th>
+    <th width="150" align="left">Enlaces</th>
+  </tr>
+  <tr>
+    <td width="296" valign="middle" nowrap><a href="../../skills/roast-my-chart/"><img src="../../recursos/roast-my-chart.png" width="48" height="48" alt="" align="center"></a> &nbsp; <strong><a href="../../skills/roast-my-chart/">Roast My Chart</a></strong></td>
+    <td width="420" valign="middle">Reingreso a 30 días con datos simulados de dos grupos.</td>
+    <td width="150" valign="middle" nowrap><a href="roast-my-chart/">Probar</a>&nbsp;|&nbsp;<a href="../../skills/roast-my-chart/SKILL.md">Código</a></td>
+  </tr>
+</table>

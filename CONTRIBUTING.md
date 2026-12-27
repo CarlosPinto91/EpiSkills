@@ -1,8 +1,8 @@
-[← Volver a EpiTeca](./)
+[← Volver a EpiSkills](./)
 
 # Cómo añadir una skill que ya probaste
 
-En EpiTeca cada entrada parte de una prueba que otra persona puede repetir. Usa como modelo [Roast My Chart](skills/roast-my-chart/) y su [ejemplo de reingreso a 30 días](ejemplos/visualizacion-de-datos/roast-my-chart/).
+En EpiSkills cada entrada parte de una prueba que otra persona puede repetir. Usa como modelo [Roast My Chart](skills/roast-my-chart/) y su [ejemplo de reingreso a 30 días](ejemplos/visualizacion-de-datos/roast-my-chart/).
 
 ## 1. Elige la categoría
 
@@ -14,12 +14,36 @@ Agrupa las pruebas por la tarea que resuelven. Un gráfico de reingresos pertene
 | --- | --- |
 | `skills/<nombre>/` | La skill, sus referencias y los avisos de licencia. En el README identifica al autor, enlaza la versión probada y explica cómo usarla. |
 | `ejemplos/<categoria>/<nombre>/` | La instrucción que usaste, el archivo de entrada y un resultado que se pueda verificar. Usa datos simulados o públicos aptos para compartir. |
-| `ejemplos/<categoria>/README.md` | Un enlace a la prueba y otro a la skill. |
-| [Catálogo principal](README.md#catálogo) | Una fila con la categoría, la skill, su utilidad y el ejemplo. |
+| `recursos/<nombre>.png` | Un icono cuadrado para la skill. La tabla lo muestra a 48 × 48 píxeles. |
+| `ejemplos/<categoria>/README.md` | Una fila con la skill, el ejemplo y los enlaces a la prueba y al código. |
+| [Catálogo principal](README.md) | Una fila en la tabla de su categoría. |
 
 Si una licencia no permite redistribuir la skill, enlaza la fuente y publica tu propia prueba. Señala cualquier cambio que hayas hecho al material original.
 
-## 3. Copia esta plantilla para el ejemplo
+## 3. Añade una fila al catálogo
+
+Si la categoría ya existe, copia solo el segundo bloque `<tr>…</tr>` de la plantilla y pégalo antes de `</table>` en esa categoría. Las nuevas skills comparten el encabezado y la tabla. Para abrir otra categoría, usa el bloque completo.
+
+Sustituye `CATEGORIA` y `NOMBRE` por los nombres de las carpetas. El icono y el nombre abren la página de la skill. **Probar** abre el ejemplo con sus archivos y **Código** abre las instrucciones originales. Actualiza también la tabla de ejemplos de la categoría con las rutas relativas a esa carpeta.
+
+```markdown
+## Nombre de la categoría
+
+<table width="100%">
+  <tr>
+    <th width="296" align="left">Skill</th>
+    <th width="420" align="left">¿Para qué sirve?</th>
+    <th width="150" align="left">Enlaces</th>
+  </tr>
+  <tr>
+    <td width="296" valign="middle" nowrap><a href="skills/NOMBRE/"><img src="recursos/NOMBRE.png" width="48" height="48" alt="" align="center"></a> &nbsp; <strong><a href="skills/NOMBRE/">Nombre de la skill</a></strong></td>
+    <td width="420" valign="middle">Describe en una frase la tarea que resuelve.</td>
+    <td width="150" valign="middle" nowrap><a href="ejemplos/CATEGORIA/NOMBRE/">Probar</a>&nbsp;|&nbsp;<a href="skills/NOMBRE/SKILL.md">Código</a></td>
+  </tr>
+</table>
+```
+
+## 4. Documenta la prueba
 
 ```markdown
 # [La pregunta que querías resolver]
