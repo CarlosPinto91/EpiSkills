@@ -7,12 +7,14 @@
 Abre una terminal en la carpeta del proyecto donde quieres recibir las skills. Necesitas [Node.js 20 o posterior](https://nodejs.org/es/download), [Git](https://git-scm.com/downloads) y conexión a GitHub.
 
 ```bash
-npx "github:CarlosPinto91/EpiSkills#auto-v1.0.0" activar
+npx CarlosPinto91/EpiSkills
 ```
 
 Si npm pide confirmación, acepta la instalación del paquete. Elige **1** para Codex, **2** para Claude Code o **3** para ambos. Pulsa Enter sin elegir para cancelar. También puedes añadir `codex`, `claude` o `ambos` al final del comando para saltarte el menú.
 
-El comando instala las skills actuales y programa una revisión diaria a las **10:00**, hora local. Puedes usarlo directamente o sobre una instalación anterior de EpiSkills. Actívalo una vez por proyecto y por equipo. Si vuelves a ejecutarlo con otra selección, se conservan las copias de la herramienta anterior.
+El comando instala todas las skills y programa una revisión **cada jueves a las 11:00 a. m.**, hora local. Actívalo una vez por proyecto y por equipo. Si cambias de herramienta, se conservan las copias de la anterior.
+
+**Si ya tenías actualizaciones diarias**, vuelve a ejecutar el comando una vez en el mismo proyecto y elige tu herramienta. EpiSkills sustituirá la tarea diaria por la semanal y conservará tus cambios locales.
 
 | Herramienta | Carpeta dentro del proyecto |
 | --- | --- |
@@ -26,7 +28,7 @@ La actualización funciona aunque las aplicaciones estén cerradas. Para usar un
 Ejecuta los siguientes comandos desde la misma carpeta del proyecto. Este muestra las herramientas elegidas, el identificador de la tarea y el resultado de la última revisión, incluidos los errores y los archivos que se conservaron.
 
 ```bash
-npx "github:CarlosPinto91/EpiSkills#auto-v1.0.0" estado
+npx CarlosPinto91/EpiSkills estado
 ```
 
 ## Buscar novedades ahora
@@ -34,13 +36,13 @@ npx "github:CarlosPinto91/EpiSkills#auto-v1.0.0" estado
 Puedes adelantar la revisión sin cambiar la hora de las siguientes.
 
 ```bash
-npx "github:CarlosPinto91/EpiSkills#auto-v1.0.0" actualizar
+npx CarlosPinto91/EpiSkills actualizar
 ```
 
 ## Desactivar
 
 ```bash
-npx "github:CarlosPinto91/EpiSkills#auto-v1.0.0" desactivar
+npx CarlosPinto91/EpiSkills desactivar
 ```
 
 El comando quita la tarea programada y conserva las skills instaladas. Si vas a mover el proyecto o a cambiar la ruta de Node.js, desactiva las actualizaciones antes del cambio y vuelve a activarlas después.
@@ -57,4 +59,4 @@ Activa esta opción solo si confías en el contenido que se publique en [`skills
 
 La tarea se ejecuta con tu cuenta de usuario. Necesita una sesión disponible, conexión a internet y acceso de escritura al proyecto. Si el equipo está apagado o sin conexión, puedes usar `actualizar` al volver o esperar la siguiente revisión.
 
-El comando `estado` lee la configuración local. Si la fecha de la última revisión no cambia, busca el identificador que muestra en el Programador de tareas de Windows, en `~/Library/LaunchAgents/` de macOS o en los temporizadores de `systemd --user` de Linux. Si la tarea se eliminó, ejecuta `desactivar` y después `activar` para crearla de nuevo.
+El comando `estado` lee la configuración local. Si la fecha de la última revisión no cambia, busca el identificador que muestra en el Programador de tareas de Windows, en `~/Library/LaunchAgents/` de macOS o en los temporizadores de `systemd --user` de Linux. Si la tarea se eliminó, desactiva las actualizaciones y vuelve a ejecutar el comando de instalación.

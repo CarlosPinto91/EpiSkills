@@ -10,7 +10,8 @@ import { timer } from './timer.mjs';
 
 const script = fileURLToPath(import.meta.url);
 const choices = new Map([['codex',['codex']], ['claude',['claude']], ['ambos',['codex','claude']]]);
-const usage = 'EpiSkills: activar [codex|claude|ambos] · estado · actualizar · desactivar';
+const usage = 'npx CarlosPinto91/EpiSkills [codex|claude|ambos|estado|actualizar|desactivar]';
+const weekly = 'jueves a las 11:00 (hora local)';
 
 export function plan(project, home = os.homedir()) {
   project = fs.realpathSync(project);
@@ -25,14 +26,14 @@ async function select(value) {
   if (!value && process.stdin.isTTY) {
     const io = createInterface({ input: process.stdin, output: process.stdout });
     try {
-      console.log('EpiSkills instalará las skills de main en este proyecto y las revisará cada día a las 10:00.');
+      console.log('EpiSkills instalará todas las skills en este proyecto y las revisará los ' + weekly + '.');
       const input = await io.question('1. Codex   2. Claude Code   3. Ambos   (Enter para cancelar) > ');
       if (!input.trim()) return null;
       value = ({1:'codex', 2:'claude', 3:'ambos'})[input.trim()] ?? input.trim();
     } finally { io.close(); }
   }
   if (value === 'claude-code') value = 'claude';
-  if (!choices.has(value)) throw Error('Elige una opción: activar codex, activar claude o activar ambos.');
+  if (!choices.has(value)) throw Error('Elige codex, claude o ambos. ' + usage);
   return choices.get(value);
 }
 
@@ -81,24 +82,32 @@ export async function manage(job, action, target, schedule = timer, source = cat
     if (prev && prev.project !== project) throw Error('La configuración corresponde a otro proyecto.');
     if (action === 'estado') {
       console.log('Suscripción: ' + (prev?.enabled ? prev.agents.join(' + ') : 'inactiva'));
+      if (prev?.enabled) console.log(prev.schedule === 'Thu 11:00'
+        ? 'Revisión los ' + weekly + '.'
+        : 'Horario anterior. Ejecuta npx CarlosPinto91/EpiSkills para cambiarlo a los ' + weekly + '.');
       console.log('Identificador: ' + label + '\nProyecto: ' + project + '\nEstado local: ' + folder);
       printReport(readJSON(last, null));
       return;
     }
+    function deactivate() {
+      schedule({ ...job, node: prev.node, xdg: prev.xdg, legacy: !prev.schedule }, false);
+      writeJSON(configFile, { ...prev, enabled: false });
+    }
     if (action === 'desactivar') {
-      if (prev) {
-        writeJSON(configFile, { ...prev, enabled: false });
-        schedule({ ...job, node: prev.node, xdg: prev.xdg }, false);
-      }
+      if (prev) deactivate();
       console.log('Actualizaciones desactivadas. Las skills instaladas se conservan.');
       return;
     }
     let config = prev;
     let remote;
     if (action === 'activar') {
-      if (prev?.enabled && prev.node !== job.node) throw Error('Cambió Node.js. Desactiva y vuelve a activar.');
+      const migrate = prev?.enabled && !prev.schedule;
+      const register = !prev?.enabled || migrate;
+      if (!register && prev.node !== job.node) throw Error('Cambió Node.js. Desactiva y vuelve a activar.');
       remote = await source();
-      if (!prev?.enabled) {
+      // v1.0 saved the daily task locally. Only a new activation may replace it.
+      if (migrate) deactivate();
+      if (register) {
         // The scheduler uses this reviewed version, never an updater downloaded from main.
         for (const name of ['cli.mjs','sync.mjs','timer.mjs']) {
           const dest = path.join(folder, name);
@@ -108,13 +117,14 @@ export async function manage(job, action, target, schedule = timer, source = cat
         }
         schedule(job, true);
       }
-      config = { project, enabled: true, agents: target, node: job.node, xdg: job.xdg };
+      config = { project, enabled: true, agents: target, node: job.node,
+        xdg: register ? job.xdg : prev.xdg, schedule: 'Thu 11:00' };
       try { writeJSON(configFile, config); }
       catch (error) {
-        if (!prev?.enabled) schedule(job, false);
+        if (register) schedule(job, false);
         throw error;
       }
-      console.log('Suscripción activa: ' + target.join(' + ') + '. Revisión diaria a las 10:00 en ' + project);
+      console.log('Suscripción activa: ' + target.join(' + ') + '. Revisión los ' + weekly + ' en ' + project);
     }
     if (!config?.enabled) {
       if (action === 'tarea') return;
@@ -132,8 +142,10 @@ export async function manage(job, action, target, schedule = timer, source = cat
 }
 
 async function main() {
-  const [action, target, extra] = process.argv.slice(2);
-  if (!action || action === '--help' || action === '-h') return console.log(usage);
+  const args = process.argv.slice(2);
+  if (choices.has(args[0]) || args[0] === 'claude-code') args.unshift('activar');
+  const [action = 'activar', target, extra] = args;
+  if (action === '--help' || action === '-h') return console.log(usage);
   if (extra || !['activar','estado','actualizar','desactivar','tarea'].includes(action)
     || (target && action !== 'activar')) throw Error(usage);
   if (action === 'tarea') {

@@ -175,7 +175,31 @@ test('si el programador falla, no anuncia una activación ni cambia el proyecto'
   assert.ok(!fs.existsSync(file('.agents','tasas')));
 });
 
-test('planes diarios locales de Windows, macOS y Linux sin registrar tareas reales', t=>{
+test('al activar de nuevo sustituye el horario anterior una sola vez y conserva las ediciones',async t=>{
+  const {job,file}=sandbox(t);
+  fixture(t).add('mapas','uno');
+  const config=path.join(job.folder,'config.json');
+  fs.mkdirSync(job.folder,{recursive:true});
+  fs.writeFileSync(config,JSON.stringify({project:job.project,enabled:true,node:job.node,agents:['codex']}));
+  fs.mkdirSync(path.dirname(file('.agents','mapas')),{recursive:true});
+  fs.writeFileSync(file('.agents','mapas'),'local');
+  const calls=[];
+  const schedule=(j,enabled)=>calls.push([enabled,Boolean(j.legacy)]);
+  await assert.rejects(manage(job,'activar','ambos',schedule,async()=>{throw Error('sin red')}),/sin red/);
+  assert.deepEqual(calls,[]);
+  await assert.rejects(manage(job,'activar','ambos',()=>{throw Error('tarea ajena')}),/tarea ajena/);
+  assert.equal(JSON.parse(fs.readFileSync(config,'utf8')).enabled,true);
+  await manage(job,'activar','ambos',schedule);
+  await manage(job,'activar','ambos',schedule);
+  assert.deepEqual(calls,[[false,true],[true,false]]);
+  assert.equal(JSON.parse(fs.readFileSync(config,'utf8')).schedule,'Thu 11:00');
+  assert.equal(fs.readFileSync(file('.agents','mapas'),'utf8'),'local');
+  assert.ok(fs.existsSync(file('.claude','mapas')));
+  await manage(job,'desactivar',undefined,schedule);
+  assert.deepEqual(calls.at(-1),[false,false]);
+});
+
+test('los jueves a las 11 en hora local para Windows, macOS y Linux sin registrar tareas reales', t=>{
   const {job,home}=sandbox(t);
   const calls=[];
   const run=(...args)=>calls.push(args);
@@ -183,14 +207,16 @@ test('planes diarios locales de Windows, macOS y Linux sin registrar tareas real
     const j={...job,platform,uid:501,xdg:path.join(home,'config'),node:'/un lugar/Código & datos/node'};
     timer(j,true,run);
     if (platform==='win32') {
-      assert.match(calls.at(-1)[1].at(-1),/-Daily -At '10:00'/);
+      assert.match(calls.at(-1)[1].at(-1),/-Weekly -WeeksInterval 1 -DaysOfWeek Thursday -At '11:00'/);
+      assert.equal(calls.at(-1)[2].EPI_LEGACY,'0');
       assert.equal(calls.at(-1)[2].EPI_FILE,job.entry);
     } else if(platform==='darwin') {
       const file=calls.at(-1)[1].at(-1);
       assert.match(fs.readFileSync(file,'utf8'),/Código &amp; datos/);
+      assert.ok(fs.readFileSync(file,'utf8').includes('<key>Weekday</key><integer>4</integer><key>Hour</key><integer>11</integer><key>Minute</key><integer>0</integer>'));
     } else {
       const p=path.join(j.xdg,'systemd','user',job.label);
-      assert.match(fs.readFileSync(p+'.timer','utf8'),/10:00:00/);
+      assert.ok(fs.readFileSync(p+'.timer','utf8').includes('OnCalendar=Thu *-*-* 11:00:00\n'));
       assert.match(fs.readFileSync(p+'.service','utf8'),/ExecStart="\/un lugar/);
     }
     timer(j,false,run);
@@ -198,4 +224,33 @@ test('planes diarios locales de Windows, macOS y Linux sin registrar tareas real
   assert.ok(calls.some(c=>c[1].includes('bootout')));
   assert.ok(calls.some(c=>c[1].includes('disable')));
   assert.ok(calls.some(c=>c[2]?.EPI_ACTION==='off'));
+});
+
+test('reconoce las definiciones de la versión anterior solo al dar de baja',t=>{
+  const {job,home}=sandbox(t);
+  const calls=[];
+  const run=(...args)=>calls.push(args);
+  for (const platform of ['win32','darwin','linux']) {
+    const j={...job,platform,uid:501,xdg:path.join(home,'config'),legacy:true};
+    timer(j,true,run);
+    if (platform==='win32') {
+      assert.equal(calls.at(-1)[2].EPI_LEGACY,'0');
+      timer(j,false,run);
+      assert.equal(calls.at(-1)[2].EPI_LEGACY,'1');
+      continue;
+    }
+    const mac=platform==='darwin';
+    const file=mac ? calls.at(-1)[1].at(-1) : path.join(j.xdg,'systemd','user',job.label+'.timer');
+    const weekly=fs.readFileSync(file,'utf8');
+    const count=calls.length;
+    assert.throws(()=>timer(j,false,run),/modificado/);
+    assert.equal(calls.length,count);
+    assert.equal(fs.readFileSync(file,'utf8'),weekly);
+    const daily=mac ? weekly.replace('<key>Weekday</key><integer>4</integer><key>Hour</key><integer>11</integer>','<key>Hour</key><integer>10</integer>')
+      : weekly.replace('Thu *-*-* 11:00:00\nAccuracySec=1s','*-*-* 10:00:00');
+    assert.notEqual(daily,weekly);
+    fs.writeFileSync(file,daily);
+    timer(j,false,run);
+    assert.ok(!fs.existsSync(file));
+  }
 });
