@@ -21,6 +21,8 @@ Agrupa las pruebas por la tarea que resuelven. Un gráfico de reingresos pertene
 
 Los comandos de instalación incluyen todas las carpetas de `skills/` que contienen una skill válida. Al actualizar una skill, regenera también su ZIP para Claude en la web.
 
+Para que la skill llegue en la próxima [actualización automática](actualizador/), publícala en `main` como `skills/<nombre>/SKILL.md`. Usa el mismo nombre en el campo `name` y en la carpeta, con minúsculas, números y guiones. El actualizador detecta las carpetas nuevas sin que tengas que cambiar el comando de instalación.
+
 Si una licencia no permite redistribuir la skill, enlaza la fuente y publica tu propia prueba. Señala cualquier cambio que hayas hecho al material original.
 
 ## 3. Añade una fila al catálogo
