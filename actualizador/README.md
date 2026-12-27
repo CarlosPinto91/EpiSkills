@@ -29,6 +29,8 @@ En cada revisión, EpiSkills descarga las novedades y consulta [`horario.json`](
 
 Para cambiar el horario de todo el catálogo, edita únicamente [`horario.json`](../horario.json) y guarda el cambio en `main`. Usa `dia` para el día de la semana en español y `hora` para la hora local en formato de 24 horas, de `00:00` a `23:59`. Cada equipo usa su propia zona horaria.
 
+[GitHub Actions](https://github.com/CarlosPinto91/EpiSkills/actions/workflows/horario-readme.yml) actualiza el día y la hora del README al guardar un horario válido. Si el archivo contiene un error, el README conserva el último horario publicado.
+
 El archivo solo admite esos dos campos. Si falta o contiene datos inválidos, EpiSkills conserva el último horario válido y registra un aviso en `estado`. En una instalación nueva sin horario válido, usa el jueves a las 11:00 a. m. hasta la siguiente revisión.
 
 ## Consultar el estado

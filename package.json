@@ -13,6 +13,6 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test test/actualizador.test.mjs"
+    "test": "node --test test/actualizador.test.mjs test/horario-readme.test.mjs"
   }
 }

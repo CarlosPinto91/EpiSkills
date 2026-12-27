@@ -19,5 +19,5 @@ export function weekly(id) {
   if (index < 0 || id[3] !== ' ' || !time.test(id.slice(4))) throw Error('Horario local no válido.');
   const clock = id.slice(4);
   const [hour, minute] = clock.split(':').map(Number);
-  return { index, code: codes[index], clock, hour, minute, label: days[index] + ' a las ' + clock + ' (hora local)' };
+  return { index, day: days[index], code: codes[index], clock, hour, minute, label: days[index] + ' a las ' + clock + ' (hora local)' };
 }
