@@ -2,7 +2,8 @@
 
 En **EpiSkills** comparto las skills/habilidades de IA que he probado en epidemiología, salud pública y bioestadística. Cada una incluye un ejemplo con los archivos y la instrucción que usé para que puedas repetir la prueba.
 
-### Instalar todas las skills en Codex o Claude
+<details>
+<summary><strong>Instalar todas las skills en Codex o Claude</strong></summary>
 
 Con [Node.js 20 o posterior](https://nodejs.org/es/download) y [Git](https://git-scm.com/downloads) instalados, ejecuta este comando una vez en la carpeta de tu proyecto y elige **Codex**, **Claude Code** o **ambos**.
 
@@ -11,6 +12,8 @@ npx CarlosPinto91/EpiSkills
 ```
 
 EpiSkills instala todas las skills y activa las **actualizaciones automáticas**. Cada **jueves a las 11:00 a. m.** (hora local) descarga las nuevas skills y las mejoras disponibles. [Gestionar las actualizaciones](actualizador/).
+
+</details>
 
 ## Visualización de datos
 
