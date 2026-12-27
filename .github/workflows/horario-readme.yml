@@ -33,18 +33,18 @@ jobs:
       - name: Validar el horario y actualizar el README
         id: horario
         run: node .github/horario-readme.mjs
-      - name: Comprobar y generar las tablas por categoría
+      - name: Comprobar y generar los íconos y las tablas por categoría
         id: catalogo
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         run: |
           (cd .github && npm ci --ignore-scripts --no-audit --no-fund)
-          node --test .github/catalogo.test.mjs
+          node --test .github/catalogo.test.mjs .github/iconos.test.mjs
           node .github/catalogo-readme.mjs
-      - name: Guardar solo los índices que cambiaron
+      - name: Guardar los índices y los íconos que cambiaron
         if: ${{ !cancelled() && (steps.horario.outcome == 'success' || steps.catalogo.outcome == 'success') }}
         run: |
           shopt -s nullglob
-          git add -- README.md ejemplos/*/README.md
+          git add -- README.md ejemplos/*/README.md recursos/automaticos/*.png
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

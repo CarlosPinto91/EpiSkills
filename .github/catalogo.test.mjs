@@ -75,7 +75,7 @@ test('las fichas se editan, se escapan los textos y las filas se trasladan o ret
   assert.ok(!read('ejemplos/bioestadistica/README.md').includes('prueba/'));
 });
 
-test('espera el ícono y el ejemplo y protege el catálogo si hay conflictos o faltan marcadores', t => {
+test('espera el ejemplo, genera el PNG y respeta un ícono personalizado', t => {
   const warning = t.mock.method(console, 'warn', () => {});
   const { read, write, skill, file, build } = repo(t);
   skill('tasas', 'medidas');
@@ -85,9 +85,26 @@ test('espera el ícono y el ejemplo y protege el catálogo si hay conflictos o f
   assert.ok(!read().includes('>Probar'));
   write('ejemplos/medidas/tasas/README.md', '# Prueba');
   build();
-  assert.ok(!read().includes('>Probar'));
-  assert.equal(warning.mock.callCount(), 2);
-  write('recursos/tasas.png', 'icono');
+  assert.equal(warning.mock.callCount(), 1);
+  const png = file('recursos/automaticos/tasas.png');
+  const first = fs.readFileSync(png);
+  assert.ok(read().includes('src="recursos/automaticos/tasas.png"'));
+  assert.ok(read('ejemplos/medidas/README.md').includes('src="../../recursos/automaticos/tasas.png"'));
+  assert.equal(build(), 0);
+  write('ejemplos/medidas/tasas/ficha.json', '{"icono":"mapa"}');
+  assert.equal(build(), 1);
+  assert.notDeepEqual(fs.readFileSync(png), first);
+  write('recursos/tasas.png', 'imagen propia');
+  build();
+  assert.equal(read('recursos/tasas.png'), 'imagen propia');
+  assert.ok(read().includes('src="recursos/tasas.png"'));
+  assert.ok(!read().includes('automaticos/'));
+  assert.equal(build(), 0);
+});
+
+test('protege el catálogo y los archivos si hay conflictos o faltan marcadores', t => {
+  const { read, write, skill, file, build } = repo(t);
+  skill('tasas', 'medidas');
   build();
   const last = read();
   assert.ok(last.includes('>Probar'));
@@ -95,7 +112,9 @@ test('espera el ícono y el ejemplo y protege el catálogo si hay conflictos o f
   assert.throws(build, /dos categorías/);
   assert.equal(read(), last);
   fs.unlinkSync(file('ejemplos/otra/tasas/README.md'));
+  fs.unlinkSync(file('recursos/tasas.png'));
   write('README.md', 'Contenido sin marcadores');
   assert.throws(build, /marcadores/);
   assert.equal(read(), 'Contenido sin marcadores');
+  assert.ok(!fs.existsSync(file('recursos/automaticos/tasas.png')));
 });

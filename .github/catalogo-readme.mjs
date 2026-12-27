@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
+import { renderIcon } from './iconos.mjs';
 
 const start = '<!-- episkills:inicio -->';
 const end = '<!-- episkills:fin -->';
@@ -53,7 +54,7 @@ function table(rows, examples = false) {
   for (const item of rows) {
     const page = prefix + 'skills/' + item.id + '/';
     const demo = examples ? item.id + '/' : 'ejemplos/' + item.category + '/' + item.id + '/';
-    const icon = prefix + 'recursos/' + item.id + '.png';
+    const icon = prefix + item.icon;
     const name = text(item.name);
     lines.push(
       '  <tr>',
@@ -82,6 +83,10 @@ export function generate(root) {
   const locations = new Map();
   const changes = new Map();
   if (!fs.lstatSync(at('recursos')).isDirectory()) throw Error('Se esperaba la carpeta recursos.');
+  const auto = at('recursos', 'automaticos');
+  const folder = fs.lstatSync(auto, { throwIfNoEntry: false });
+  if (folder && !folder.isDirectory()) throw Error('Se esperaba la carpeta recursos/automaticos.');
+  const icons = new Map();
   for (const category of folders(at('ejemplos'))) {
     const dir = at('ejemplos', category);
     const index = read(path.join(dir, 'README.md'));
@@ -100,10 +105,8 @@ export function generate(root) {
     const source = read(path.join(skill, 'SKILL.md'));
     if (!source) continue;
     const category = locations.get(id);
-    const icon = 'recursos/' + id + '.png';
-    if (!category || !exists(at(icon))) {
-      const missing = !category ? 'ejemplos/<categoria>/' + id + '/README.md' : icon;
-      console.warn('::warning::' + id + ' queda pendiente. Falta ' + missing);
+    if (!category) {
+      console.warn('::warning::' + id + ' queda pendiente. Falta ejemplos/<categoria>/' + id + '/README.md');
       continue;
     }
     const front = source.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
@@ -115,7 +118,13 @@ export function generate(root) {
     const title = read(path.join(skill, 'README.md')).match(/^# +(.+)$/m)?.[1];
     const example = read(path.join(demo, 'README.md')).match(/^# +(.+)$/m)?.[1];
     const name = card.nombre ?? title ?? source.match(/^# +(.+)$/m)?.[1] ?? (id[0].toUpperCase() + id.slice(1).replaceAll('-', ' '));
-    groups.get(category).rows.push({ id, category, name,
+    let icon = 'recursos/' + id + '.png';
+    if (!exists(at(icon))) {
+      icon = 'recursos/automaticos/' + id + '.png';
+      const png = renderIcon({ id, name, category, description: meta.description, example, card });
+      if (!exists(at(icon)) || !fs.readFileSync(at(icon)).equals(png)) icons.set(at(icon), png);
+    }
+    groups.get(category).rows.push({ id, category, name, icon,
       description: card.descripcion ?? summary(meta.description), example: card.ejemplo ?? example ?? name });
   }
 
@@ -136,11 +145,13 @@ export function generate(root) {
   const next = replaceBlock(original, sections.join('\n\n'), file);
   if (next !== original) changes.set(file, next);
 
-  // Validate every row and marker before writing any index.
+  // Validate the whole catalog before saving any artwork or Markdown.
+  if (icons.size && !folder) fs.mkdirSync(auto);
+  for (const [dest, png] of icons) fs.writeFileSync(dest, png);
   for (const [dest, contents] of changes) fs.writeFileSync(dest, contents);
-  return changes.size;
+  return changes.size + icons.size;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  console.log('Índices actualizados: ' + generate(process.cwd()));
+  console.log('Archivos del catálogo actualizados: ' + generate(process.cwd()));
 }

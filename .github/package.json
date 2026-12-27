@@ -2,6 +2,7 @@
   "name": "episkills-catalogo",
   "private": true,
   "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
     "yaml": "2.9.1"
   }
 }

@@ -12,13 +12,12 @@ Usa minúsculas, números y guiones para las carpetas. Para personalizar el tít
 
 ## 2. Publica los archivos en `main`
 
-Usa el mismo identificador en las tres rutas y en el campo `name` de `SKILL.md`. En este ejemplo es `roast-my-chart`.
+Usa el mismo identificador en las dos rutas y en el campo `name` de `SKILL.md`. En este ejemplo es `roast-my-chart`.
 
 | Archivo | Qué incluir |
 | --- | --- |
 | [`skills/roast-my-chart/SKILL.md`](skills/roast-my-chart/SKILL.md) | La skill con `name` y `description`. Conserva los archivos de apoyo y las licencias en la misma carpeta. |
 | [`ejemplos/visualizacion-de-datos/roast-my-chart/README.md`](ejemplos/visualizacion-de-datos/roast-my-chart/README.md) | La prueba reproducible con título, instrucción y enlaces a los archivos de entrada y salida. |
-| [`recursos/roast-my-chart.png`](recursos/roast-my-chart.png) | Un ícono cuadrado en PNG. Se muestra a 48 × 48 píxeles. |
 
 En el [README de la skill](skills/roast-my-chart/) puedes indicar el nombre visible en el título, la autoría y la versión probada. Para Claude en la web, prepara también el ZIP en `descargas/<nombre>.zip` y regénéralo cuando cambie la skill. Si una licencia impide redistribuirla, enlaza la fuente y publica tu propia prueba.
 
@@ -26,7 +25,30 @@ En el [README de la skill](skills/roast-my-chart/) puedes indicar el nombre visi
 
 [GitHub Actions](https://github.com/CarlosPinto91/EpiSkills/actions/workflows/horario-readme.yml) ordena las skills por nombre, agrupa las filas por categoría y actualiza el [catálogo principal](README.md) y el [índice de ejemplos](ejemplos/visualizacion-de-datos/). El ícono y el nombre abren la carpeta de la skill. **Probar** abre el ejemplo y **Código** abre `SKILL.md`.
 
-Si subes los archivos por separado, la fila aparecerá cuando estén la skill, el ícono y el ejemplo. Usa una sola categoría por skill. Al mover el ejemplo a otra categoría, la fila también se mueve. Los cambios manuales entre los marcadores `episkills:inicio` y `episkills:fin` se reemplazan en la próxima generación.
+Si subes los archivos por separado, la fila aparecerá cuando estén la skill y el ejemplo. Usa una sola categoría por skill. Al mover el ejemplo a otra categoría, la fila también se mueve. Los cambios manuales entre los marcadores `episkills:inicio` y `episkills:fin` se reemplazan en la próxima generación.
+
+### Íconos automáticos
+
+GitHub Actions genera un PNG de 144 × 144 píxeles y lo muestra a 48 × 48 en las dos tablas. El generador reconoce palabras clave en español e inglés en el nombre, la descripción, el ejemplo y la categoría. Usa el mismo estilo de [Roast My Chart](recursos/roast-my-chart.png) y combina un símbolo con un detalle naranja según la tarea. Por ejemplo, para limpiar datos dibuja una base de datos con destellos.
+
+Si quieres elegir el símbolo, añade un campo como `"icono": "mapa"` en el archivo `ficha.json` del ejemplo.
+
+<details>
+<summary><strong>Ver los 18 símbolos y sus nombres para ficha.json</strong></summary>
+
+![Ejemplos de íconos automáticos de EpiSkills](recursos/guia/iconos.png)
+
+| Fila | Símbolos de izquierda a derecha |
+| --- | --- |
+| 1 | `mapa`, `poblacion`, `brote`, `vigilancia`, `vacunas`, `salud` |
+| 2 | `tasas`, `regresion`, `supervivencia`, `metaanalisis`, `estadistica`, `graficos` |
+| 3 | `datos`, `tabla`, `calendario`, `calculadora`, `evidencia`, `informe` |
+
+</details>
+
+Los PNG generados se guardan en `recursos/automaticos/`. Para usar una imagen propia, coloca un PNG cuadrado en `recursos/<nombre>.png`. Esa imagen tiene prioridad y se conserva intacta.
+
+### Textos del catálogo
 
 Por defecto se usan el título de la skill, la primera frase de `description` y el título del ejemplo. Si quieres textos más cortos o una descripción en español, guarda un [`ficha.json`](ejemplos/visualizacion-de-datos/roast-my-chart/ficha.json) junto al README del ejemplo. Cada campo es opcional.
 
