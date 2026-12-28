@@ -1,0 +1,1056 @@
+---
+title: "Seguimiento de indicadores de VIH"
+lang: es
+format: docx
+params:
+  anio: 2025
+  origen: "demo"
+  carpeta: "datos"
+  carpeta_anterior: ""
+  meta_tar: null
+  meta_cobertura: null
+  meta_supresion: null
+  usar_mi_codigo: false
+  anexo: true
+execute:
+  echo: false
+  message: false
+  warning: false
+  fig-width: 6.2
+  fig-height: 1.85
+  dpi: 160
+---
+
+<!-- Cómo repetir el seguimiento
+1. Modifica arriba anio y las metas del equipo. Con origen: "demo" puedes comparar 2025 y 2026.
+2. Para practicar, revisa tus fórmulas en codigos antes de activar usar_mi_codigo: true.
+   R comprobará el valor de cada fórmula con un cálculo independiente. Si no coincide, detendrá el informe.
+3. Para el programa, usa origen: "csv", usar_mi_codigo: false y define carpeta con tablas anónimas.
+   Añade la carpeta_anterior si tienes otra extracción comparable al 31 de diciembre del año previo.
+   Usa CSV UTF-8, comas, fechas AAAA-MM-DD e identificadores sin nombres ni documentos.
+   padron.csv   id,fecha,estado,meses_tar   (activo, traslado, interrupcion o fallecimiento)
+   cv.csv       id,fecha,tipo,copias        (rutina o dirigida, vacío si falta resultado)
+   vinculacion.csv opcional   id,dias_obs,visita,dias_visita   (visita 1, 0 o vacío)
+   Usa meses completos al cierre y una fila por persona en la tabla de vinculación.
+4. Renderiza el documento en Quarto. La opción anexo: false conserva el código solo en la fuente.
+   Revisa el centro, la autoría, la calidad de los datos y los acuerdos antes de compartir el Word.
+   El modo resumen conserva solo agregados del corte local descargado. No permite cambiar el año.
+-->
+
+**Centro de demostración &#40;datos simulados&#41;**  ·  Responsable del informe · Equipo de práctica
+
+```{r}
+#| include: false
+# Datos de demostración y lectura de registros locales
+generar <- function(semilla) {
+  set.seed(semilla)
+  grupo <- function(a, l, n, positivos) {
+    data.frame(apoyo=a, lejos=l, visita=c(rep(1L,positivos), rep(0L,n-positivos)))
+  }
+  d <- rbind(grupo(0,0,80,72), grupo(0,1,240,144),
+             grupo(1,0,240,204), grupo(1,1,80,44),
+             data.frame(apoyo=rep(0:1,each=10),lejos=rep(0:1,10),visita=NA))
+  d$mes <- sample(rep(1:5, length.out=nrow(d)))
+  d$dias_obs <- (6-d$mes)*30 + sample(0:29,nrow(d),replace=TRUE)
+  d <- rbind(d,data.frame(apoyo=rep(0:1,20),lejos=rep(0:1,each=20),
+                            visita=NA,mes=6,dias_obs=sample(0:29,40,replace=TRUE)))
+  d$dias_visita <- NA_integer_
+  v <- which(d$visita==1)
+  d$dias_visita[v] <- pmin(30L,1L+floor(rgamma(length(v),shape=2,scale=4))+3L*d$lejos[v])
+  d <- d[sample(nrow(d)),]
+  d$id <- sprintf("F%04d",seq_len(nrow(d)))
+  d <- d[c("id","mes","apoyo","lejos","dias_obs","visita","dias_visita")]
+  d <- rbind(d,d[sample(nrow(d),12),])
+  d <- d[sample(nrow(d)),]
+  d
+}
+bruto <- generar(1701)
+# Dos registros didácticos independientes de la cohorte de primera consulta.
+# Las fechas ISO (AAAA-MM-DD) se ordenan cronológicamente como texto.
+programa <- function(control = FALSE) {
+  id <- sprintf("T%03d", 1:120)
+  estado <- rep(c("activo", "traslado", "interrupcion", "fallecimiento"), c(96, 10, 8, 6))
+  meses <- c(12L + (1:76 %% 30L), rep(6L, 4), rep(2:5, 4), 10:33)
+  # fecha es la fecha de actualización del estado. meses_tar se mide al corte.
+  padron <- data.frame(id, fecha = "2025-12-28", estado, meses_tar = meses)
+  anterior <- padron[c(1:4, 97:104), ]
+  anterior$fecha <- "2025-02-10"
+  anterior$estado[1:4] <- "interrupcion"
+  anterior$estado[5:12] <- "activo"
+  posterior <- padron[5:8, ]
+  posterior$fecha <- "2026-01-05"
+  posterior$estado <- "traslado"
+  padron <- rbind(padron, anterior, posterior)
+  # Una fila por resultado de laboratorio. Incluye un valor de frontera.
+  prueba <- function(i, valor, fecha = "2025-11-20", tipo = "rutina") {
+    data.frame(id = sprintf("T%03d", i), fecha, tipo, copias = valor)
+  }
+  cv <- rbind(
+    prueba(1:64, c(35L + ((1:55 * 71L) %% 900L), 999L, 1000L, 1400L + 1:7 * 350L)),
+    prueba(c(1:5,57:59), c(1300:1304, 70:72), "2025-07-15"),
+    prueba(65:68, NA_integer_), prueba(69:72, 190L, "2024-12-20"),
+    prueba(73:76, 370L, tipo = "dirigida"), prueba(77:78, -1L),
+    prueba(79, 450L, "2026-01-02"), prueba(c(81,82,97,98,121,122), 500L))
+  # Orden arbitrario reproducible. Cambia la composición de la tabla de control.
+  if (control) {
+    padron <- subset(padron, !id %in% sprintf("T%03d", c(1:7,65:67,83,118)))
+    padron <- rbind(padron, data.frame(id = "T201", fecha = "2026-01-10",
+                                        estado = "activo", meses_tar = 0L))
+    cv <- subset(cv, !id %in% sprintf("T%03d", c(10,11,12,57,58,59,60)))
+  }
+  permutar <- function(x) x[order((seq_len(nrow(x)) * 43L) %% 151L), ]
+  list(padron = permutar(padron), cv = permutar(cv),
+       corte = "2025-12-31", inicio = "2025-01-01")
+}
+# Cierres anuales de práctica. Las bases son sintéticas e independientes.
+corte_simulado <- function(anio, bruto) {
+  stopifnot(anio %in% 2024:2026)
+  if (anio == 2025) return(c(programa(), list(bruto = bruto)))
+  # Datos diferentes para que cambiar el año obligue a repetir el cálculo.
+  inicio <- paste0(anio, "-01-01")
+  corte <- paste0(anio, "-12-31")
+  grupo <- if (anio == 2024) c(113,88,72,54,45) else c(134,108,94,82,70)
+  n <- grupo[1]
+  activas <- grupo[2]
+  elegibles <- grupo[3]
+  evaluadas <- grupo[4]
+  suprimidas <- grupo[5]
+  ids <- sprintf("A%04d",seq_len(n))
+  padron <- data.frame(id=ids, fecha=paste0(anio,"-12-27"),
+    estado=c(rep("activo",activas),rep(c("traslado","interrupcion","fallecimiento"),length.out=n-activas)),
+    meses_tar=c(rep(15L,elegibles-3),rep(6L,3),rep(4L,activas-elegibles),rep(20L,n-activas)))
+  viejo <- padron[seq_len(10),]
+  viejo$fecha <- paste0(anio,"-02-12")
+  viejo$estado <- "interrupcion"
+  futuro <- padron[2:4,]
+  futuro$fecha <- paste0(anio+1,"-01-10")
+  futuro$estado <- "traslado"
+  padron <- rbind(viejo, padron, futuro)
+  cv <- data.frame(id=ids[seq_len(evaluadas)],fecha=paste0(anio,"-11-30"),
+    tipo="rutina",copias=c(rep(230,suprimidas),1000,rep(2400,evaluadas-suprimidas-1)))
+  repetida <- cv[3:8,]
+  repetida$fecha <- paste0(anio,"-08-15")
+  repetida$copias <- 1520
+  pendiente <- cv[1:3,]
+  pendiente$id <- ids[evaluadas+1:3]
+  pendiente$copias <- NA_real_
+  cv <- rbind(repetida,cv,pendiente)
+  # El bloque de primera consulta usa otra cohorte, sin cruzarla con el padrón.
+  distintas <- unique(bruto)
+  casos <- which(distintas$dias_obs>=30 & !is.na(distintas$visita))
+  faltan <- head(which(distintas$dias_obs>=30 & is.na(distintas$visita)),if(anio==2026)9 else 16)
+  conocidas <- distintas[head(casos,if(anio==2026)588 else 560),]
+  conocidas$dias_visita <- pmin(30,pmax(1,conocidas$dias_visita + if(anio==2026) -1 else 2))
+  grupo <- rbind(conocidas,distintas[faltan,],head(subset(distintas,dias_obs<30),28))
+  list(padron=padron,cv=cv,inicio=inicio,corte=corte,
+       bruto=rbind(grupo,head(grupo,if(anio==2026) 6 else 14)))
+}
+
+# Para repetir el informe fuera del curso se leen archivos locales, sin conexión.
+# Se necesita un padrón al corte con meses_tar actualizados y los resultados del año.
+leer_corte <- function(carpeta, anio) {
+  leer <- function(nombre) {
+    archivo <- file.path(carpeta,paste0(nombre,".csv"))
+    if (!file.exists(archivo)) stop("Falta el archivo ",nombre,".csv")
+    read.csv(archivo, colClasses="character", na.strings=c("","NA"),
+             fileEncoding="UTF-8", check.names=FALSE, stringsAsFactors=FALSE)
+  }
+  list(padron=leer("padron"),cv=leer("cv"),
+    bruto=if (file.exists(file.path(carpeta,"vinculacion.csv"))) leer("vinculacion") else NULL,
+    inicio=paste0(anio,"-01-01"),corte=paste0(anio,"-12-31"))
+}
+```
+
+```{r}
+#| include: false
+# Métodos de cálculo, controles e interpretación
+# 1. Validar las tablas de origen. Los identificadores permanecen como texto.
+validar_tabla <- function(d, columnas, nombre) {
+  faltan <- setdiff(columnas,names(d))
+  if (length(faltan)) stop("En ",nombre," falta ",paste(faltan,collapse=", "),".")
+  if (anyDuplicated(names(d))) stop("Hay nombres de columna repetidos en ",nombre,".")
+  if (anyNA(d$id) || any(!nzchar(trimws(d$id)))) stop("Hay identificadores vacíos en ",nombre,".")
+  d$id <- trimws(as.character(d$id))
+  if ("fecha" %in% columnas) {
+    dia <- as.Date(d$fecha, format="%Y-%m-%d")
+    if (anyNA(dia) || any(format(dia,"%Y-%m-%d")!=d$fecha))
+      stop("Revisa las fechas de ",nombre,". El formato es AAAA-MM-DD.")
+  }
+  d
+}
+convertir <- function(x,nombre) {
+  y <- suppressWarnings(as.numeric(x))
+  if (any(!is.na(x) & !is.finite(y))) stop("Revisa los valores numéricos en ",nombre,".")
+  y
+}
+porcentaje <- function(n,d) if (d>0) 100*n/d else NA_real_
+mas_reciente <- function(d,nombre) {
+  d <- unique(d)
+  if (anyDuplicated(d[c("id","fecha")]))
+    stop("Hay registros distintos del mismo ID y fecha en ",nombre,". Concilia los empates antes de continuar.")
+  orden <- d[order(d$fecha,decreasing=TRUE), ]
+  orden[!duplicated(orden$id), ]
+}
+
+# 2. Depurar el padrón antes de filtrar por estado.
+calcular_corte <- function(datos) {
+  padron <- validar_tabla(datos$padron,c("id","fecha","estado","meses_tar"),"padron")
+  padron$estado <- tolower(trimws(padron$estado))
+  padron$meses_tar <- convertir(padron$meses_tar,"meses_tar")
+  inicio <- datos$inicio
+  corte <- datos$corte
+  hasta <- subset(padron, fecha <= corte)
+  if (!nrow(hasta)) stop("El padrón no tiene estados al cierre. Revisa el año.")
+  ultimo <- mas_reciente(hasta[c("id","fecha","estado","meses_tar")],"el padrón")
+  if (!all(ultimo$estado %in% c("activo","traslado","interrupcion","fallecimiento")))
+    stop("Hay estados sin clasificar en el padrón al cierre.")
+  activas <- subset(ultimo, estado == "activo")
+  if (anyNA(activas$meses_tar) || any(activas$meses_tar<0 | activas$meses_tar%%1!=0))
+    stop("Revisa los meses completos en TAR de las personas activas.")
+  elegibles <- subset(activas, meses_tar >= 6)
+
+  # 3. Cruzar las pruebas válidas con el padrón y contar personas, no pruebas.
+  cv <- validar_tabla(datos$cv,c("id","fecha","tipo","copias"),"cv")
+  cv$tipo <- tolower(trimws(cv$tipo))
+  cv$copias <- convertir(cv$copias,"copias")
+  if (!all(cv$tipo %in% c("rutina","dirigida"))) stop("Revisa los tipos de prueba. Usa rutina o dirigida.")
+  validas <- subset(cv, id %in% elegibles$id &
+    fecha >= inicio & fecha <= corte &
+    tipo == "rutina" & !is.na(copias) & copias >= 0)
+  con_cv <- unique(validas$id)
+  cobertura <- porcentaje(length(con_cv), nrow(elegibles))
+
+  # 4. Conservar la última medición válida. El 1000 exacto queda fuera.
+  ultima_cv <- mas_reciente(validas[c("id","fecha","tipo","copias")],"el laboratorio")
+  suprimidas <- sum(ultima_cv$copias < 1000)
+  supresion <- porcentaje(suprimidas, nrow(ultima_cv))
+  stopifnot(nrow(ultima_cv)==length(con_cv), suprimidas<=length(con_cv),
+            length(con_cv)<=nrow(elegibles),nrow(elegibles)<=nrow(activas))
+
+  # 5. Analizar por separado el registro de primera consulta, si se dispone de él.
+  bruto <- datos$bruto
+  v <- rep(NA_real_,6)
+  calidad <- NULL
+  if (!is.null(bruto)) {
+    bruto <- validar_tabla(bruto,c("id","dias_obs","visita","dias_visita"),"vinculacion")
+    for (campo in c("dias_obs","visita","dias_visita")) bruto[[campo]] <- convertir(bruto[[campo]],campo)
+    if (anyNA(bruto$dias_obs) || any(bruto$dias_obs<0 | bruto$dias_obs%%1!=0) ||
+        !all(is.na(bruto$visita) | bruto$visita %in% 0:1)) stop("Revisa los días de observación y las visitas (0, 1 o NA).")
+    if (any(!is.na(bruto$dias_visita) & (is.na(bruto$visita) | bruto$visita!=1 |
+         bruto$dias_visita%%1!=0 | bruto$dias_visita>bruto$dias_obs)))
+      stop("Revisa la fecha de primera consulta y los días observados.")
+    personas <- unique(bruto)
+    if (anyDuplicated(personas$id)) stop("Hay ID con registros distintos en vinculación. Concilia los datos.")
+    cohorte <- subset(personas, dias_obs >= 30)
+    n <- nrow(cohorte)
+    faltan <- sum(is.na(cohorte$visita))
+    d <- subset(cohorte, !is.na(visita))
+    x <- sum(d$visita)
+    dias <- d$dias_visita[d$visita==1]
+    if (anyNA(dias) || any(dias<0 | dias>30) || any(!is.na(d$dias_visita[d$visita==0])))
+      stop("Revisa la coherencia de los días hasta la primera consulta.")
+    ic <- if(nrow(d)) 100*suppressWarnings(prop.test(x,nrow(d),correct=FALSE))$conf.int else c(NA,NA)
+    v <- c(sum(duplicated(bruto)), n, porcentaje(faltan,n), porcentaje(x+faltan,n),
+           if(length(dias))median(dias) else NA, ic[1])
+    calidad <- list(filas=nrow(bruto),personas=nrow(personas),pendientes=faltan,
+      conocidas=nrow(d),visitas=x,inferior=porcentaje(x,n),tasa=porcentaje(x,nrow(d)),superior=ic[2])
+  }
+  # Resultados no redondeados. Se redondea solo al presentarlos.
+  valores <- c(v,nrow(ultimo),nrow(activas),nrow(elegibles),cobertura,suprimidas,supresion)
+  list(valores=valores, calidad=calidad, historial=nrow(padron), futuros=nrow(padron)-nrow(hasta),
+    anteriores=nrow(hasta)-nrow(ultimo), traslados=sum(ultimo$estado=="traslado"),
+    interrupciones=sum(ultimo$estado=="interrupcion"),fallecimientos=sum(ultimo$estado=="fallecimiento"),
+    pruebas=nrow(validas),con_cv=length(con_cv),sin_cv=nrow(elegibles)-length(con_cv),
+    sin_id=sum(!cv$id %in% ultimo$id & cv$fecha>=inicio & cv$fecha<=corte),
+    invalidos=sum(cv$id %in% elegibles$id & cv$fecha>=inicio & cv$fecha<=corte &
+      cv$tipo=="rutina" & (is.na(cv$copias) | cv$copias<0)))
+}
+# El cuerpo del informe se construye desde los datos ya comprobados.
+# Cada bloque tiene un tipo seguido de sus campos. No se incluyen ID individuales.
+numero <- function(x,d=0) if (is.finite(x)) formatC(x,digits=d,format="f",decimal.mark=",") else "ND"
+tasa <- function(x) if(is.finite(x)) paste0(numero(x,1)," %") else "ND"
+cambio <- function(x,porc=FALSE) {
+  if (!is.finite(x)) return("ND")
+  paste0(if(x>0)"+"else "",numero(x,if(porc)1 else 0),if(porc)" pp"else "")
+}
+armar <- function(actual, anterior, anio, pasos, metas=c(NA,NA,NA), demo=TRUE) {
+  doc <- list()
+  poner <- function(...) doc[[length(doc)+1L]] <<- as.character(c(...))
+  z <- actual$valores
+  ant <- if(is.null(anterior)) rep(NA_real_,12) else anterior$valores
+  valido <- function(k) k %in% pasos && is.finite(z[k])
+  mostrar <- function(k) if(k %in% pasos)"ND"else "Pendiente"
+  comparacion <- function(k) {
+    if(!is.finite(ant[k])) return("")
+    paste0(" (",cambio(z[k]-ant[k],k!=8)," frente a ",anio-1,")")
+  }
+  tabla <- function(titulo,cabecera,filas) {
+    if(!length(filas))return(invisible(NULL))
+    poner("h",titulo)
+    poner("tabla",length(cabecera),cabecera,unlist(filas))
+  }
+  nombres <- c("Personas en TAR","Cobertura de CV","Supresión viral")
+  claves <- c(8,10,12)
+  resumen <- character()
+  if (valido(8)) resumen <- c(resumen,paste0("El centro cerró el año con ",z[8]," personas en tratamiento antirretroviral (TAR)",comparacion(8),"."))
+  if (valido(10)) resumen <- c(resumen,paste0("De ",z[9]," personas elegibles, ",actual$con_cv,
+    " tuvieron una carga viral (CV) válida. La cobertura fue del ",tasa(z[10]),comparacion(10),"."))
+  if (valido(12)) resumen <- c(resumen,paste0("La supresión alcanzó el ",tasa(z[12])," entre las personas evaluadas",comparacion(12),"."))
+  if(!length(resumen)&&valido(2))resumen <- paste("Se identificaron",z[2],"personas con al menos 30 días de seguimiento desde el diagnóstico.")
+  if (!length(resumen))resumen <- "Cierre parcial. La sección de calidad recoge las verificaciones disponibles."
+  poner("p",paste(resumen,collapse=" "))
+  indicadores <- list()
+  for(i in 1:3){
+    k <- claves[i]
+    if(!valido(k)){
+      indicadores[[i]] <- c(nombres[i],mostrar(k),"—","—","—")
+      next
+    }
+    escribir <- if(i==1) numero else tasa
+    base <- switch(i,"Recuento",paste0(actual$con_cv," / ",z[9]),paste0(z[11]," / ",actual$con_cv))
+    indicadores[[i]] <- c(nombres[i],escribir(z[k]),base,
+      if(is.finite(ant[k])) escribir(ant[k]) else "—", if(is.finite(ant[k])) cambio(z[k]-ant[k],i>1) else "—")
+  }
+  tabla("Indicadores al cierre",c("Indicador",as.character(anio),"Base",as.character(anio-1),"Cambio"),indicadores)
+  poner("nota",paste("TAR se expresa en personas. Los cambios en porcentajes se expresan en puntos porcentuales (pp).",
+    if(is.null(anterior))"Sin corte anterior comparable."else "El cambio se calcula antes de redondear.",
+    if(any(!is.finite(z[pasos])))"ND indica que falta una base válida para el cálculo."else ""))
+  indices <- which(vapply(claves,valido,logical(1)) & is.finite(metas))
+  if(length(indices)){
+    faltan <- vapply(indices,function(i){
+      k <- claves[i]
+      meta <- if(i==1)numero(metas[i]) else tasa(metas[i])
+      falta <- max(0,metas[i]-z[k])
+      paste0(nombres[i]," · objetivo ",meta,", ",if(falta<1e-8)"alcanzado" else
+        if(i==1)paste("faltan",numero(falta),"personas") else paste("brecha de",numero(falta,1),"pp"))
+    },character(1))
+    poner("h",if(demo)"Metas de práctica"else "Metas del centro")
+    poner("p",paste0(paste(faltan, collapse=". "),"."))
+  }
+  if(valido(10)||valido(12)){
+    poner("grafico", unlist(lapply(c(10L,12L),function(i)if(valido(i)) c(if(i==10)"Cobertura de CV"else "Supresión viral",
+      as.character(ant[i]),as.character(z[i])))))
+    poner("h","Lectura para el equipo")
+    if(valido(10)){
+      if(actual$sin_cv==0)poner("p","Todas las personas elegibles cuentan con una CV de rutina válida en el periodo.")
+      else poner("p", paste0(if(actual$sin_cv==1)"Queda 1 persona elegible" else paste("Quedan",actual$sin_cv,"personas elegibles"),
+         " sin una CV de rutina válida.",
+         if(valido(12))" Su estado de supresión se desconoce. El porcentaje observado describe solo al grupo con resultado."else ""))
+    } else if(valido(12)) poner("p","La supresión observada describe únicamente a las personas con resultado válido. Revise la cobertura para conocer el alcance de la medición.")
+    if(valido(10)&&valido(12)&&all(is.finite(ant[c(10,12)]))){
+      a <- z[10]-ant[10]
+      b <- z[12]-ant[12]
+      if(a*b<0) poner("p",paste0("La cobertura ",if(a>0)"aumentó"else "disminuyó"," y la supresión observada ",
+        if(b>0)"aumentó"else "disminuyó",". Compruebe si cambió la composición del grupo evaluado antes de atribuir el cambio al programa."))
+      else if(a!=0 || b!=0) poner("p",paste0("Se evaluaron ",actual$con_cv," personas frente a ",anterior$con_cv,
+        " en el corte previo. La comparación puede verse afectada por cambios en la población con resultado disponible."))
+    }
+  }
+  poner("pagina","Calidad de los registros")
+  controles <- list()
+  linea <- function(k,nombre,valor,lectura) {
+    if(k %in% pasos) controles[[length(controles)+1L]] <<- c(nombre,valor,lectura)
+  }
+  linea(7,"Padrón al corte",paste(z[7],"ID únicos"),paste(actual$historial,"movimientos,",actual$futuros,"posteriores al corte y",actual$anteriores,"registros previos o repetidos."))
+  linea(8,"Estado activo",paste(z[8],"en TAR"),paste(actual$traslados,"traslados,",actual$interrupciones,"interrupciones y",actual$fallecimientos,"fallecimientos."))
+  linea(9,"Elegibilidad",paste(z[9],"personas"),paste(z[8]-z[9],"personas activas con menos de seis meses en TAR quedan fuera de la base."))
+  linea(10,"Resultados válidos",paste(actual$con_cv,"personas"),paste(actual$pruebas,"pruebas válidas.",actual$pruebas-actual$con_cv,"mediciones adicionales se contaron una sola vez por persona."))
+  linea(11,"Última medición",paste(z[11],"con supresión"),paste(actual$con_cv-z[11],"resultados de 1 000 copias/mL o más."))
+  linea(12,"Supresión observada",tasa(z[12]),if(is.finite(z[12]))paste(z[11],"de",actual$con_cv,"personas evaluadas cumplen el criterio.")else "Sin mediciones válidas para calcular la proporción.")
+  tabla("Conciliación del padrón y del laboratorio",c("Control","Resultado","Comprobación"),controles)
+  controles <- list()
+  q <- actual$calidad
+  if(!is.null(q) && any(pasos<=6)){
+    linea(1,"Duplicados",paste(z[1],"copias"),paste(q$filas,"filas recibidas.",q$personas,"personas únicas."))
+    linea(2,"Plazo de 30 días",paste(z[2],"elegibles"),paste(q$personas-z[2],"personas aún sin 30 días de seguimiento al corte."))
+    linea(3,"Sin verificar",tasa(z[3]),paste(q$pendientes,"resultados pendientes sobre",z[2],"personas elegibles."))
+    linea(4,"Vinculación",tasa(q$inferior),if(is.finite(z[4]))paste0(q$visitas,"/",z[2]," con visita. Si todos los casos pendientes asistieron, el máximo es ",tasa(z[4]),".")else "Sin personas elegibles.")
+    linea(5,"Mediana de espera",if(is.finite(z[5]))paste(numero(z[5],as.integer(z[5]%%1!=0)),"días")else "ND",paste("Entre",q$visitas,"visitas documentadas en el plazo."))
+    linea(6,"Visita verificada",tasa(q$tasa),if(is.finite(z[6]))paste0(q$visitas,"/",q$conocidas," con dato conocido. IC del 95 % de Wilson de ",tasa(z[6])," a ",tasa(q$superior),".")else "Sin desenlaces conocidos.")
+    tabla("Primera consulta a los 30 días",c("Medida","Resultado","Población y alcance"),controles)
+    poner("nota","La cohorte de nuevos diagnósticos se analiza por separado. No forma el denominador de los indicadores de tratamiento.")
+  }
+  if(is.null(q)) poner("nota","Este corte abarca solo el padrón de tratamiento y el laboratorio. No se recibió la tabla de primera consulta.")
+  tareas <- list()
+  tarea <- function(rol,plazo,accion) tareas[[length(tareas)+1L]] <<- c(rol,plazo,accion)
+  if(valido(10)) tarea("Laboratorio","7 días",paste0(
+    if(actual$sin_cv>0)paste0("Conciliar las historias sin resultado válido (",actual$sin_cv,"). ")else "Confirmar que los resultados corresponden al periodo. ",
+    "Registros de rutina vacíos o negativos para revisar (",actual$invalidos,"). Filas sin ID en el padrón (",actual$sin_id,")."))
+  if(valido(8)) tarea("Registro TAR","14 días",if(actual$traslados>0)paste0("Verificar el destino de los traslados (",actual$traslados,") y conciliar el padrón con los centros receptores.")else "Confirmar los estados activos con el registro de dispensación.")
+  if(valido(3)&&q$pendientes>0) tarea("Monitoreo","14 días",paste0("Cotejar los desenlaces pendientes (",q$pendientes,") con los registros de consulta y volver a calcular la vinculación."))
+  if(valido(12)) tarea("Equipo de M&E","30 días","Recalcular cobertura y supresión tras la conciliación. Documentar los cambios en ambos denominadores.")
+  if(!length(tareas)) tarea("Equipo de M&E","7 días","Revisar las fuentes pendientes antes de validar el cierre.")
+  poner("pagina","Plan de seguimiento")
+  tabla("Acciones propuestas desde el cierre",c("Responsable","Plazo","Acción y verificación"),tareas)
+  poner("h","Criterios de cálculo")
+  poner("p","TAR activo cuenta una vez a cada persona cuyo último estado al cierre es activo. La cobertura usa como base a las personas activas con al menos seis meses en TAR y exige una carga viral de rutina válida durante el año.")
+  poner("p","La supresión observada usa el último resultado de rutina válido por persona y el criterio de menos de 1 000 copias/mL. Las pruebas sin resultado permanecen fuera de la medición de supresión.")
+  poner("nota","Fuentes del registro · Padrón de TAR y laboratorio de carga viral. El registro de primera consulta es independiente. Las definiciones adaptan las fichas ART.1, ART.6 y ART.3 de la OMS.")
+  doc
+}
+repetible <- function(x) {
+  if (is.expression(x)) return(all(vapply(x, repetible, logical(1))))
+  if (!is.call(x)) return(TRUE)
+  permitidas <- c("(", "{", "<-", "=", "[", "[[", "$", ":", "~", "!", "&", "|", "!=",
+    "==", ">", "<", "<=", ">=", "+", "-", "*", "/", "^", "**", "%*%", "%in%",
+    "c", "list", "length", "nrow", "NROW", "dim", "lengths", "table", "tabulate",
+    "sum", "mean", "weighted.mean", "round", "signif", "median", "quantile", "IQR",
+    "duplicated", "unique", "anyDuplicated", "na.omit", "anyNA", "which", "with",
+    "complete.cases", "subset", "transform", "head", "tail", "is.na", "is.nan",
+    "is.finite", "ifelse", "if", "as.numeric", "as.double", "as.integer", "as.vector",
+    "as.logical", "as.matrix", "as.data.frame", "as.factor", "unname", "sort", "rev",
+    "diff", "drop", "sqrt", "abs", "max", "min", "rowSums", "colSums", "rowMeans",
+    "colMeans", "rbind", "cbind", "matrix", "data.frame", "stopifnot", "split",
+    "sapply", "vapply", "lapply", "tapply", "apply", "aggregate", "by", "qnorm",
+    "prop.test", "prop.table", "proportions", "xtabs", "glm", "binomial", "log",
+    "exp", "coef", "coefficients", "confint.default", "predict", "fitted", "plogis",
+    "invisible", "print", "summary", "all", "any", "t", "factor", "as.character", "order", "sort.int", "rev", "is.element")
+  is.symbol(x[[1]]) && as.character(x[[1]]) %in% permitidas &&
+    all(vapply(as.list(x)[-1L], repetible, logical(1)))
+}
+
+
+# Los tres indicadores se calculan con el mismo procedimiento en webR y Quarto.
+# Las fórmulas del estudiante se contrastan solo en los datos simulados.
+decimales <- c(0,0,1,1,0,1,0,0,0,1,0,1)
+formato_medida <- function(k,x) {
+  if(!is.finite(x))return("ND")
+  if(k %in% c(3,4,6,10,12))return(tasa(x))
+  paste(numero(x,as.integer(x%%1!=0)),if(k==1)"filas"else if(k==5)"días"else "personas")
+}
+verificar_guardados <- function(pasos, guardados, base) {
+  if (!length(pasos) || anyDuplicated(pasos) || !all(pasos %in% 1:12) || length(guardados)!=length(pasos))
+    stop("Revisa los controles guardados.")
+  coinciden <- vapply(seq_along(pasos),function(i){
+    k <- pasos[i]
+    is.finite(guardados[i]) && (abs(guardados[i]-base$valores[k])<1e-7 ||
+       abs(guardados[i]-round(base$valores[k],decimales[k]))<1e-7 ||
+       (decimales[k]==1 && round(guardados[i],1)==round(base$valores[k],1)))
+  },logical(1))
+  if(!all(coinciden)) stop("Vuelve a ejecutar en el editor los controles ",paste(pasos[!coinciden],collapse=", "),".")
+  # Conservar el valor entregado cuando es una cifra exacta. Para las diferencias
+  # de tasas se usa la fracción original para redondear solo el cambio final.
+  exactos <- pasos[decimales[pasos]==0]
+  base$valores[exactos] <- guardados[match(exactos,pasos)]
+  base
+}
+contrastar <- function(datos, calculo, pasos, codigos, preparacion) {
+  for(i in seq_along(pasos)){
+    k <- pasos[i]
+    problema <- function() stop("El cálculo ",k," no se reproduce con el nuevo corte. Revisa fechas, constantes y denominadores en ese editor.")
+    # Partir del mismo entorno que la práctica, sin depender del orden del alumno.
+    e <- list2env(datos,parent=globalenv())
+    for(j in seq_len(k-1L)) invisible(capture.output(eval(parse(text=preparacion[j]),envir=e)))
+    instrucciones <- tryCatch(parse(text=codigos[i]),error=function(x)problema())
+    if(!repetible(instrucciones)) stop("El cálculo ",k," incluye instrucciones adicionales. Para repetirlo usa solo operaciones de análisis como en la guía.")
+    valor <- tryCatch(eval(instrucciones,envir=e),error=function(x)problema())
+    if(!is.numeric(valor)||length(valor)!=1L||!is.finite(valor)||
+       !isTRUE(all.equal(round(as.numeric(valor),decimales[k]), round(calculo$valores[k],decimales[k])))) problema()
+    if(decimales[k]==0)calculo$valores[k] <- as.numeric(valor)
+  }
+  calculo
+}
+```
+
+```{r}
+#| include: false
+# Preparación de los pasos previos para reproducir cada fórmula de manera independiente
+preparacion <- c("copias <- sum(duplicated(bruto))\npersonas <- unique(bruto)\nstopifnot(!anyDuplicated(personas$id))\nc(filas = nrow(bruto), copias = copias,\n  personas = nrow(personas))\ncopias",
+"cohorte <- subset(personas, dias_obs >= 30)\nn <- nrow(cohorte)\nc(elegibles = n, pendientes = nrow(personas) - n)\nn",
+"faltan <- sum(is.na(cohorte$visita))\npct_na <- 100 * faltan / n\ntable(cohorte$apoyo, cohorte$visita, useNA = \"ifany\")\nround(pct_na, 1)",
+"d <- subset(cohorte, !is.na(visita))\nx <- sum(d$visita)\nlimites <- c(minimo = x / n, maximo = (x + faltan) / n)\nround(100 * limites, 1)\nround(100 * limites[\"maximo\"], 1)",
+"dias <- d$dias_visita[d$visita == 1]\nstopifnot(!anyNA(dias), all(dias >= 0 & dias <= 30))\nquantile(dias, c(0.25, 0.5, 0.75))\nIQR(dias)\nmedian(dias)",
+"ic <- prop.test(x, nrow(d), correct = FALSE)$conf.int\nround(100 * c(proporcion = mean(d$visita),\n              inferior = ic[1], superior = ic[2]), 1)\nround(100 * ic[1], 1)",
+"hasta <- subset(padron, fecha <= corte)\norden <- hasta[order(hasta$fecha, decreasing = TRUE), ]\nultimo <- orden[!duplicated(orden$id), ]\nstopifnot(!anyDuplicated(ultimo$id))\nnrow(ultimo)",
+"activas <- subset(ultimo, estado == \"activo\")\ntable(ultimo$estado)\nnrow(activas)",
+"elegibles <- subset(activas, meses_tar >= 6)\nnrow(elegibles)",
+"validas <- subset(cv, id %in% elegibles$id &\n  fecha >= inicio & fecha <= corte &\n  tipo == \"rutina\" & !is.na(copias) & copias >= 0)\ncon_cv <- unique(validas$id)\ncobertura <- 100 * length(con_cv) / nrow(elegibles)\nround(cobertura, 1)",
+"orden_cv <- validas[order(validas$fecha, decreasing = TRUE), ]\nultima_cv <- orden_cv[!duplicated(orden_cv$id), ]\nstopifnot(!anyDuplicated(ultima_cv$id))\nsuprimidas <- sum(ultima_cv$copias < 1000)\nsuprimidas",
+"supresion <- 100 * suprimidas / nrow(ultima_cv)\nround(supresion, 1)"
+)
+```
+
+```{r}
+#| include: false
+# Gráficos y tablas
+# Gráfico del resumen ejecutivo. Los dos porcentajes tienen bases distintas.
+figura_cierre <- function(b, anio) {
+  grupos <- matrix(b[-1],ncol=3,byrow=TRUE)
+  viejo <- par(mar=rep(0,4),xaxs="i",yaxs="i",family="sans")
+  on.exit(par(viejo))
+  plot.new()
+  plot.window(c(0,100),c(0,100))
+  tinta <- "#252136"
+  verde <- "#086960"
+  previo <- "#65738B"
+  alto <- min(3,11/strwidth("100,0 %"))
+  etiqueta <- function(x,y,t,color=tinta,negrita=FALSE,lado=0,escala=1)
+    text(x,y,t,adj=c(lado,.5),font=if(negrita)2 else 1,col=color,cex=alto*escala)
+  hay_previo <- !all(is.na(as.numeric(grupos[,2])))
+  for(i in seq_len(nrow(grupos))){
+    y <- if(nrow(grupos)==1) 55 else c(72,26)[i]
+    etiqueta(1,y,grupos[i,1],negrita=TRUE,escala=.94)
+    for(j in 1:2){
+      valor <- as.numeric(grupos[i,j+1])
+      if(!is.finite(valor)) next
+      yi <- if(hay_previo)y+c(9,-9)[j] else y
+      color <- c(previo,verde)[j]
+      etiqueta(33,yi,as.character(anio-2+j),color,lado=1,escala=.88)
+      rect(35,yi-5,85,yi+5,col="#EBF1F3",border=NA)
+      rect(35,yi-5,35+.5*valor,yi+5,col=color,border=NA)
+      etiqueta(99,yi,tasa(valor),color,TRUE,1,.95)
+    }
+  }
+}
+# Se usa en Quarto. Las cifras y los párrafos se regeneran para el corte elegido.
+imprimir_bloque <- function(b,anio) {
+  tipo <- b[1]
+  if(tipo=="pagina") cat("\n\n# ",b[2],"\n\n",sep="")
+  if(tipo=="h") cat("\n\n## ",b[2],"\n\n",sep="")
+  if(tipo=="p")cat("\n\n",b[2],"\n\n",sep="")
+  if(tipo=="nota")cat("\n\n*",trimws(b[2]),"*\n\n",sep="")
+  if(tipo=="tabla"){
+    t <- matrix(b[-(1:2)],ncol=as.integer(b[2]),byrow=TRUE)
+    cat("\n\n",knitr::kable(t[-1,,drop=FALSE],format="pipe",col.names=t[1,],
+        align=if(ncol(t)==5)c("l","r","r","r","r")else c("l","l","l")),"\n\n",sep="\n")
+  }
+  if(tipo=="grafico")figura_cierre(b,anio)
+}
+# Gráficos de resultados. Se usa el valor calculado y se obtienen los
+# comparadores de la misma cohorte. Solo se necesita R base y stats.
+grafico_vih <- function(k, valor, bruto) {
+  k <- as.integer(k)
+  valor <- as.numeric(valor)
+  stopifnot(length(valor)==1L, is.finite(valor), k %in% 1:12)
+  personas <- unique(bruto)
+  cohort <- subset(personas, dias_obs >= 30)
+  d <- subset(cohort, !is.na(visita))
+  v <- d$visita
+  n <- nrow(cohort)
+  x <- sum(v)
+
+  teal <- "#0B7069"
+  rojo <- "#BE2445"
+  tinta <- "#25233A"
+  gris <- "#535368"
+  fondo <- "#E8EEF2"
+  numero <- function(z, dec=0L) formatC(z, digits=dec, format="f", decimal.mark=",")
+  pct <- function(z, dec=1L) paste0(numero(z,dec)," %")
+  viejo <- par(mar=c(0,0,0,0), xaxs="i", yaxs="i", family="sans", xpd=NA)
+  on.exit(par(viejo), add=TRUE)
+  plot.new()
+  plot.window(c(0,100), c(0,100))
+  # Escala relativa para mantener las etiquetas legibles en Word y en webR.
+  compacto <- par("din")[1] / par("din")[2] < 1.65
+  tam <- min(3, (if(compacto)10.35 else 6.1) / strwidth("1000",units="user"))
+  rotulo <- function(px,py,t,alinear=.5,color=tinta,escala=1,negrita=FALSE) {
+    tamano <- tam*escala
+    if(compacto)tamano <- min(tamano,94/max(strwidth(t,units="user",cex=1,font=if(negrita)2 else 1)))
+    text(px,py,t,adj=c(alinear,.5),col=color,cex=tamano,font=if(negrita)2 else 1)
+  }
+  bloque <- function(x0,y0,x1,y1,color) rect(x0,y0,x1,y1,col=color,border=NA)
+  barras <- function(nombres,valores,limite,etiquetas,nota,colores=c(teal,rojo)) {
+    ys <- if(length(valores)==2) c(78,42) else c(84,57,30)
+    for(i in seq_along(ys)){
+      y <- ys[i]
+      if(compacto){
+        rotulo(2,y+7,nombres[i],0,tinta,1.06,TRUE)
+        rotulo(98,y+7,etiquetas[i],1,colores[i],1.15,TRUE)
+        bloque(2,y-7.5,98,y-1.5,fondo)
+        bloque(2,y-7.5,2+96*valores[i]/limite,y-1.5,colores[i])
+        next
+      }
+      rotulo(2,y,nombres[i],0,tinta,1.12,TRUE)
+      bloque(26,y-5.8,79,y+5.8,fondo)
+      bloque(26,y-5.8,26+53*valores[i]/limite,y+5.8,colores[i])
+      rotulo(98,y,etiquetas[i],1,colores[i],1.21,TRUE)
+    }
+    rotulo(2,7,nota,0,gris,1.02)
+  }
+  intervalo <- function(punto,bajo,alto,limites,marcas,etiquetas,referencia=NULL) {
+    razon <- !is.null(referencia)
+    f <- if(razon) log else identity
+    pos <- function(z) 10+80*(f(z)-f(limites[1]))/diff(f(limites))
+    if(compacto && razon)marcas <- c(marcas[1],1,tail(marcas,1))
+    for(m in marcas){
+      bloque(pos(m)-.1,28,pos(m)+.1,68,fondo)
+      rotulo(pos(m),18,if(razon)numero(m,2)else pct(m,0),.5,gris,1.01)
+    }
+    if(razon) {
+      segments(pos(1),29,pos(1),82,lty=2,lwd=2,col=gris)
+      rotulo(pos(1),91,"Igualdad",.5,gris,1)
+    }
+    bloque(pos(bajo),50.6,pos(alto),53.4,teal)
+    for(extremo in c(bajo,alto))bloque(pos(extremo)-.23,46,pos(extremo)+.23,58,teal)
+    points(pos(punto),52,pch=21,bg=rojo,col="white",cex=2.1*tam,lwd=1.8)
+    rotulo(pos(punto),72,etiquetas[2],.5,rojo,1.28,TRUE)
+    rotulo(pos(c(bajo,alto)),37,etiquetas[c(1,3)],.5,teal,1.05,TRUE)
+    rotulo(50,if(compacto)5 else 4,if(razon) (if(compacto)"IC del 95 % · Escala logarítmica" else "Intervalo del 95 % en escala logarítmica") else "Intervalo de confianza del 95 %",.5,gris,.99)
+  }
+  if(k==1) {
+    z <- c(nrow(bruto)-valor, valor)
+    barras(c("Sin repetir","Copias"),z,nrow(bruto),numero(z),
+           paste("Total de filas antes de depurar",numero(nrow(bruto)),sep="  ·  "))
+  } else if(k==2) {
+    z <- c(valor,nrow(personas)-valor)
+    barras(c("30 días o más","Menos de 30"),z,nrow(personas),numero(z),
+           paste("Personas únicas",numero(nrow(personas)),sep="  ·  "))
+  } else if(k==3) {
+    z <- c(x/n*100,(nrow(d)-x)/n*100,valor)
+    barras(c("Con visita","Sin visita","Sin verificar"),z,100,pct(z),
+           paste("Sobre",n,"personas elegibles"),c(teal,"#58677D",rojo))
+  } else if(k==4) {
+    z <- c(100*x/n,valor)
+    barras(c("Mínimo","Máximo"),z,100,pct(z),
+           paste("Resultados pendientes",n-nrow(d),sep="  ·  "),c("#58677D",teal))
+  } else if(k==5) {
+    dias <- d$dias_visita[d$visita==1]
+    frec <- tabulate(dias+1L,nbins=31L)
+    techo <- ceiling(max(frec)/10)*10
+    px <- function(a) 10+87*(a+.5)/31
+    py <- function(a) 21+58*a/techo
+    for(cuenta in c(0,techo/2,techo)){
+      bloque(10,py(cuenta)-.18,97,py(cuenta)+.18,fondo)
+      rotulo(8,py(cuenta),numero(cuenta),1,gris,.94)
+    }
+    bloque(px(0:30)-1.15,21,px(0:30)+1.15,py(frec),teal)
+    for(a in seq(0,30,5))rotulo(px(a),13,numero(a),.5,gris,.98)
+    bloque(px(valor)-.27,21,px(valor)+.27,86,rojo)
+    rotulo(if(compacto)58 else px(valor),93,paste("Mediana de",numero(valor),"días"),.5,rojo,1.13,TRUE)
+    rotulo(54,if(compacto)4.7 else 4,"Días desde el diagnóstico",.5,gris,.96)
+    rotulo(1,92,"Visitas",0,gris,.95)
+  } else if(k==6) {
+    ci <- 100*prop.test(x,nrow(d),correct=FALSE)$conf.int
+    p <- mean(v)*100
+    intervalo(p,valor,ci[2],c(65,80),seq(65,80,5),pct(c(valor,p,ci[2])))
+  } else {
+    reg <- programa()
+    al_corte <- subset(reg$padron, fecha <= reg$corte)
+    ultima <- al_corte[order(al_corte$fecha, decreasing=TRUE), ]
+    ultima <- ultima[!duplicated(ultima$id), ]
+    tar <- subset(ultima, estado=="activo")
+    eleg <- subset(tar, meses_tar>=6)
+    lab <- subset(reg$cv, id %in% eleg$id & fecha >= reg$inicio & fecha <= reg$corte &
+                  tipo == "rutina" & !is.na(copias) & copias >= 0)
+    evaluadas <- length(unique(lab$id))
+    if(k==7) {
+      z <- c(nrow(reg$padron), nrow(al_corte), valor)
+      barras(c("Historial","Hasta el corte","ID únicos"),z,z[1],numero(z),
+             "Padrón del centro  ·  31 dic 2025",c(gris,"#547888",teal))
+    } else if(k==8) {
+      z <- c(valor,nrow(ultima)-valor)
+      barras(c("TAR activo","Salidas"),z,sum(z),numero(z),
+             paste("Personas en el padrón",sum(z),sep="  ·  "))
+    } else if(k==9) {
+      z <- c(valor,nrow(tar)-valor)
+      barras(c("6 meses o más","Menos de 6"),z,sum(z),numero(z),
+             paste("Personas en TAR",sum(z),sep="  ·  "),c(teal,gris))
+    } else if(k==10) {
+      z <- c(valor,100-valor)
+      barras(c("Con resultado","Sin resultado"),z,100,pct(z),
+             paste(evaluadas,"de",nrow(eleg),"con resultado válido"))
+    } else if(k==11) {
+      z <- c(valor,evaluadas-valor)
+      barras(c("Menos de 1000","1000 o más"),z,evaluadas,numero(z),
+             paste("Copias/mL  · ",evaluadas,"personas evaluadas"))
+    } else {
+      z <- c(100*evaluadas/nrow(eleg),valor)
+      barras(c(paste0("CV  ",evaluadas,"/",nrow(eleg)),paste0("SV  ",round(valor*evaluadas/100),"/",evaluadas)),z,100,pct(z),
+             if(compacto)"CV · cobertura    SV · supresión" else "CV · cobertura de carga viral       SV · supresión viral",c("#4A6680",teal))
+    }
+  }
+  invisible(NULL)
+}
+```
+
+```{r}
+#| include: false
+# Trabajo verificado en el aula. Cada fórmula corresponde al mismo índice en pasos.
+anio_inicial <- 2025
+origen_inicial <- "demo"
+pasos <- c(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)
+guardados <- c(12, 660, 3, 73.3, 9, 68.9, 120, 96, 80, 80, 56, 87.5)
+codigos <- c(
+  "# Revisión propia de filas\nrepetidas <- nrow(bruto) - nrow(unique(bruto))\nrepetidas",
+  "dias <- personas$dias_obs\nsum(dias >= 30)",
+  "sin_dato <- is.na(cohorte$visita)\nround(100 * mean(sin_dato), 1)",
+  "visitas <- sum(cohorte$visita, na.rm = TRUE)\nmaximo <- (visitas + faltan) / n\nround(100 * maximo, 1)",
+  "dias <- d$dias_visita[d$visita == 1]\nmedian(dias)",
+  "prueba <- prop.test(x, nrow(d), correct = FALSE)\ninferior <- prueba$conf.int[1]\nround(100 * inferior, 1)",
+  "hasta <- subset(padron, fecha <= corte)\norden <- hasta[order(hasta$fecha, decreasing = TRUE), ]\nultimo <- orden[!duplicated(orden$id), ]\nnrow(ultimo)",
+  "activas <- subset(ultimo, estado == \"activo\")\nnrow(activas)",
+  "elegibles <- subset(activas, meses_tar >= 6)\nnrow(elegibles)",
+  "validas <- subset(cv, id %in% elegibles$id &\n  fecha >= inicio & fecha <= corte &\n  tipo == \"rutina\" & !is.na(copias) & copias >= 0)\nids_unicos <- unique(validas$id)\nround(100 * length(ids_unicos) / nrow(elegibles), 1)",
+  "orden_cv <- validas[order(validas$fecha, decreasing = TRUE), ]\nultima_cv <- orden_cv[!duplicated(orden_cv$id), ]\nsum(ultima_cv$copias < 1000)",
+  "total <- nrow(ultima_cv)\nround(100 * suprimidas / total, 1)")
+titulos <- c(
+  "Filas originales y copias repetidas",
+  "Personas que completaron el plazo",
+  "Estado de la visita a los 30 días",
+  "Escenarios para las visitas pendientes",
+  "Distribución del tiempo hasta la visita",
+  "Proporción observada e intervalo de Wilson",
+  "Del historial al padrón al cierre",
+  "Personas en TAR y salidas del centro",
+  "Elegibilidad para el control de carga viral",
+  "Cobertura de carga viral de rutina",
+  "Última carga viral de cada persona",
+  "Cobertura y supresión viral observada")
+comentarios <- c(
+  "Mi revisión de 712 filas identificó 12 copias exactas. Verificaría las discrepancias antes de eliminar filas.",
+  "Dejaría las 40 ventanas abiertas para el próximo corte. Contarlas ahora como inasistencias subestimaría la vinculación.",
+  "Falta verificar el 3,0 % de los resultados. Buscaría los 20 registros pendientes en los centros de atención.",
+  "La incertidumbre sobre los 20 casos cambia el porcentaje hasta en 3 puntos. Informaría los dos extremos junto con el valor documentado.",
+  "Los 9 días de mediana describen a quienes acudieron. No asignaría un tiempo de cero a quienes no registran visita.",
+  "El 68,9 % es el extremo inferior del intervalo entre quienes tienen desenlace conocido. El intervalo no corrige la falta de seguimiento.",
+  "Primero apliqué el corte y después ordené el historial. Así evité que los traslados de enero cambiaran la cifra de diciembre.",
+  "Conté 96 personas en TAR activo. Contrastaría los 10 traslados con los centros receptores para evitar duplicados en el informe de la red.",
+  "De las 96 personas activas, conservé a las 80 que cumplieron el plazo. Cuatro habían llegado justo a los seis meses.",
+  "Al contar 64 personas en lugar de 72 pruebas, obtuve una cobertura del 80 %. Revisaría los 16 registros sin resultado válido.",
+  "Usé la última medición de cada persona. Dejé fuera del numerador el único resultado de exactamente 1 000 copias&#47;mL.",
+  "Entre las 64 personas evaluadas, 56 cumplen el criterio de supresión. No puedo extrapolar ese 87,5 % a las 80 elegibles.")
+interpretaciones <- c(
+  "Las 712 filas corresponden a 700 personas. Se retiran 12 copias completas. Si un mismo identificador tuviera registros distintos, habría que investigar la discrepancia antes de seleccionar una fila.",
+  "Hay 660 personas con el plazo cerrado. Las otras 40 entrarán en una actualización posterior. Clasificarlas ahora como ausencias reduciría artificialmente el indicador.",
+  "Faltan 20 de 660 resultados, el 3,0 %. Hay 10 sin verificar en cada modalidad. Aunque la proporción sea igual, los motivos de pérdida podrían diferir.",
+  "Hay 464 visitas verificadas. La proporción de la cohorte está entre 464&#47;660 y 484&#47;660, del 70,3 % al 73,3 %, según el desenlace de los 20 casos pendientes. La siguiente lección usará los 640 desenlaces conocidos.",
+  "La mediana fue de 9 días. Los cuartiles fueron 5 y 13 días, de modo que el rango intercuartílico mide 8 días. Esta distribución describe las 464 visitas verificadas.",
+  "Entre 640 personas, 464 tuvieron una visita, el 72,5 % &#40;IC del 95 % de 68,9 % a 75,8 %&#41;. El método de Wilson sin corrección de continuidad usa un modelo binomial. Si el único interés es describir exactamente estos registros, basta la proporción observada.",
+  "De 136 movimientos, 4 son posteriores al cierre y 12 corresponden a estados anteriores. Quedan 120 personas con un único estado al cierre. El recuento aún incluye a quienes salieron del centro.",
+  "Hay 96 personas en TAR activo. Las otras 24 se distribuyen en 10 traslados de salida, 8 interrupciones y 6 fallecimientos. Las cuatro categorías suman las 120 personas del padrón depurado.",
+  "De 96 personas activas, 80 cumplen al menos seis meses en TAR. Entre ellas, 4 cumplen exactamente seis. Las otras 16 personas activas entrarán en el seguimiento de cobertura cuando cumplan el plazo.",
+  "Las 72 pruebas válidas corresponden a 64 personas. La cobertura es 64&#47;80, el 80,0 %. Contar pruebas daría 72&#47;80, el 90,0 %, y sobrestimaría la cobertura en 10 puntos porcentuales. Faltan resultados válidos de 16 personas elegibles.",
+  "Tras retirar 8 mediciones anteriores, quedan 64 resultados individuales. En 56 el valor es menor de 1 000 copias&#47;mL. De los 8 restantes, uno es exactamente 1 000 y siete superan ese valor.",
+  "La supresión observada es 56&#47;64, el 87,5 %. La cobertura es 64&#47;80, el 80,0 %. Se desconoce la situación de 16 personas elegibles sin resultado válido. El 87,5 % describe solo al grupo evaluado.")
+salidas <- c(
+  "[1] 12",
+  "[1] 660",
+  "[1] 3",
+  "[1] 73.3",
+  "[1] 9",
+  "[1] 68.9",
+  "[1] 120",
+  "[1] 96",
+  "[1] 80",
+  "[1] 80",
+  "[1] 56",
+  "[1] 87.5")
+resumen_local <- NULL
+```
+
+```{r}
+#| include: false
+# 1. Leer la configuración del encabezado. Los objetivos sin definir se omiten.
+anio <- as.numeric(params$anio)
+origen <- params$origen
+if (!is.finite(anio) || anio%%1!=0 || anio<1901 || anio>2200) stop("Revisa el año del corte.")
+metas <- vapply(list(params$meta_tar, params$meta_cobertura, params$meta_supresion),
+  function(m) if (is.null(m)) NA_real_ else {
+    x <- as.numeric(m)
+    if (length(x)!=1L || !is.finite(x) || x<0) stop("Revisa las metas.")
+    x
+  }, numeric(1))
+if (any(metas[-1]>100,na.rm=TRUE) || isTRUE(metas[1]%%1!=0))
+  stop("La meta de TAR se mide en personas y las demás entre 0 y 100.")
+mismo <- anio==anio_inicial && origen==origen_inicial
+if (isTRUE(params$usar_mi_codigo) && origen!="demo")
+  stop("La ejecución de código de práctica solo está disponible para el ejemplo simulado.")
+
+# 2. Una sola rutina de depuración para ambos años. Si falta un comparador queda en blanco.
+anterior <- NULL
+if (origen=="demo") {
+  if (!anio %in% 2025:2026) stop("Para la demostración elige 2025 o 2026.")
+  datos <- corte_simulado(anio, bruto)
+  actual <- calcular_corte(datos)
+  anterior <- calcular_corte(corte_simulado(anio-1, bruto))
+  if (anio==2025) actual <- verificar_guardados(pasos,guardados,actual)
+  if (isTRUE(params$usar_mi_codigo))
+    actual <- contrastar(datos,actual,pasos,codigos,preparacion)
+} else if (origen=="csv") {
+  actual <- calcular_corte(leer_corte(params$carpeta, anio))
+  if (nzchar(params$carpeta_anterior))
+    anterior <- calcular_corte(leer_corte(params$carpeta_anterior, anio-1))
+} else if (origen=="resumen" && mismo && !is.null(resumen_local)) {
+  actual <- resumen_local
+} else stop("Usa demo o csv para otro corte. El resumen guardado solo sirve para el año original.")
+
+# 3. Publicar únicamente los controles resueltos y disponibles para esas fuentes.
+ids_codigo <- pasos
+if (is.null(actual$calidad)) pasos <- pasos[pasos>6L]
+if (!length(pasos)) stop("No hay controles disponibles para esas tablas.")
+informe <- armar(actual,anterior,anio,pasos,metas,origen=="demo")
+pagina <- 1+cumsum(vapply(informe,function(b)b[1]=="pagina",logical(1)))
+seccion <- function(i) for (b in informe[pagina==i]) imprimir_bloque(b,anio)
+mostrar_codigo <- function(s) {
+  marca <- strrep("~",max(4L,nchar(s)-nchar(gsub("~","",s,fixed=TRUE))+1L))
+  cat("\n\n",marca,"\n",s,"\n",marca,"\n\n",sep="")
+}
+# Un cambio de fuente o de periodo retira las notas del periodo original.
+detalle_original <- mismo && origen=="demo" && anio==2025
+```
+
+```{r}
+#| results: asis
+cat("**Enero a diciembre de ",anio,"** · ",if (origen=="demo") "Datos simulados" else "Datos locales",
+    " · ",if (length(pasos)==12) "Cierre anual" else "Cierre parcial","\n\n",sep="")
+seccion(1)
+```
+
+{{< pagebreak >}}
+
+```{r}
+#| results: asis
+seccion(2)
+```
+
+{{< pagebreak >}}
+
+```{r}
+#| results: asis
+seccion(3)
+```
+
+[Fichas de indicadores de la OMS](https://smart.who.int/hiv/indicators.html).
+
+```{r}
+#| results: asis
+if (mismo) cat("\n\n## Acuerdos del equipo\n\n","El 7 de enero, laboratorio y registro cotejarán las 16 historias sin un resultado válido. El 14 de enero, la coordinación verificará los traslados con los centros receptores. El equipo de monitoreo entregará la tabla corregida y documentará los cambios el 30 de enero.","\n\n",sep="")
+```
+
+```{r}
+#| results: asis
+if (isTRUE(params$anexo)) {
+  cat("\n\n{{< pagebreak >}}\n\n# Anexo técnico\n\n")
+  if (origen!="demo") cat("El cálculo de los datos locales usa la rutina estándar. El código de práctica se muestra como referencia.\n\n")
+  if (origen=="demo" && !isTRUE(params$usar_mi_codigo)) cat("Resultados de la rutina estándar y fórmulas verificadas en el aula.\n\n")
+  if (isTRUE(params$usar_mi_codigo)) cat("Cada fórmula se volvió a ejecutar y se contrastó con el cálculo independiente.\n\n")
+}
+```
+
+```{r}
+#| results: asis
+#| fig-width: 6.1
+#| fig-height: 2.6
+k <- 1
+if (isTRUE(params$anexo) && k %in% pasos) {
+  j <- match(k, ids_codigo)
+  if (detalle_original && j>1) cat("\n\n{{< pagebreak >}}\n\n")
+  cat("\n\n## ",titulos[j],"\n\n**Resultado** · ",formato_medida(k,actual$valores[k]),"\n\n",sep="")
+  mostrar_codigo(codigos[j])
+  if (detalle_original) {
+    if (nzchar(salidas[j])) mostrar_codigo(salidas[j])
+    grafico_vih(k,actual$valores[k],bruto)
+    if (nzchar(comentarios[j])) cat("\n\n**Comentario del responsable** · ",comentarios[j],"\n\n")
+    cat("\n\n**Interpretación** · ",interpretaciones[j],"\n\n")
+  }
+}
+```
+
+```{r}
+#| results: asis
+#| fig-width: 6.1
+#| fig-height: 2.6
+k <- 2
+if (isTRUE(params$anexo) && k %in% pasos) {
+  j <- match(k, ids_codigo)
+  if (detalle_original && j>1) cat("\n\n{{< pagebreak >}}\n\n")
+  cat("\n\n## ",titulos[j],"\n\n**Resultado** · ",formato_medida(k,actual$valores[k]),"\n\n",sep="")
+  mostrar_codigo(codigos[j])
+  if (detalle_original) {
+    if (nzchar(salidas[j])) mostrar_codigo(salidas[j])
+    grafico_vih(k,actual$valores[k],bruto)
+    if (nzchar(comentarios[j])) cat("\n\n**Comentario del responsable** · ",comentarios[j],"\n\n")
+    cat("\n\n**Interpretación** · ",interpretaciones[j],"\n\n")
+  }
+}
+```
+
+```{r}
+#| results: asis
+#| fig-width: 6.1
+#| fig-height: 2.6
+k <- 3
+if (isTRUE(params$anexo) && k %in% pasos) {
+  j <- match(k, ids_codigo)
+  if (detalle_original && j>1) cat("\n\n{{< pagebreak >}}\n\n")
+  cat("\n\n## ",titulos[j],"\n\n**Resultado** · ",formato_medida(k,actual$valores[k]),"\n\n",sep="")
+  mostrar_codigo(codigos[j])
+  if (detalle_original) {
+    if (nzchar(salidas[j])) mostrar_codigo(salidas[j])
+    grafico_vih(k,actual$valores[k],bruto)
+    if (nzchar(comentarios[j])) cat("\n\n**Comentario del responsable** · ",comentarios[j],"\n\n")
+    cat("\n\n**Interpretación** · ",interpretaciones[j],"\n\n")
+  }
+}
+```
+
+```{r}
+#| results: asis
+#| fig-width: 6.1
+#| fig-height: 2.6
+k <- 4
+if (isTRUE(params$anexo) && k %in% pasos) {
+  j <- match(k, ids_codigo)
+  if (detalle_original && j>1) cat("\n\n{{< pagebreak >}}\n\n")
+  cat("\n\n## ",titulos[j],"\n\n**Resultado** · ",formato_medida(k,actual$valores[k]),"\n\n",sep="")
+  mostrar_codigo(codigos[j])
+  if (detalle_original) {
+    if (nzchar(salidas[j])) mostrar_codigo(salidas[j])
+    grafico_vih(k,actual$valores[k],bruto)
+    if (nzchar(comentarios[j])) cat("\n\n**Comentario del responsable** · ",comentarios[j],"\n\n")
+    cat("\n\n**Interpretación** · ",interpretaciones[j],"\n\n")
+  }
+}
+```
+
+```{r}
+#| results: asis
+#| fig-width: 6.1
+#| fig-height: 2.6
+k <- 5
+if (isTRUE(params$anexo) && k %in% pasos) {
+  j <- match(k, ids_codigo)
+  if (detalle_original && j>1) cat("\n\n{{< pagebreak >}}\n\n")
+  cat("\n\n## ",titulos[j],"\n\n**Resultado** · ",formato_medida(k,actual$valores[k]),"\n\n",sep="")
+  mostrar_codigo(codigos[j])
+  if (detalle_original) {
+    if (nzchar(salidas[j])) mostrar_codigo(salidas[j])
+    grafico_vih(k,actual$valores[k],bruto)
+    if (nzchar(comentarios[j])) cat("\n\n**Comentario del responsable** · ",comentarios[j],"\n\n")
+    cat("\n\n**Interpretación** · ",interpretaciones[j],"\n\n")
+  }
+}
+```
+
+```{r}
+#| results: asis
+#| fig-width: 6.1
+#| fig-height: 2.6
+k <- 6
+if (isTRUE(params$anexo) && k %in% pasos) {
+  j <- match(k, ids_codigo)
+  if (detalle_original && j>1) cat("\n\n{{< pagebreak >}}\n\n")
+  cat("\n\n## ",titulos[j],"\n\n**Resultado** · ",formato_medida(k,actual$valores[k]),"\n\n",sep="")
+  mostrar_codigo(codigos[j])
+  if (detalle_original) {
+    if (nzchar(salidas[j])) mostrar_codigo(salidas[j])
+    grafico_vih(k,actual$valores[k],bruto)
+    if (nzchar(comentarios[j])) cat("\n\n**Comentario del responsable** · ",comentarios[j],"\n\n")
+    cat("\n\n**Interpretación** · ",interpretaciones[j],"\n\n")
+  }
+}
+```
+
+```{r}
+#| results: asis
+#| fig-width: 6.1
+#| fig-height: 2.6
+k <- 7
+if (isTRUE(params$anexo) && k %in% pasos) {
+  j <- match(k, ids_codigo)
+  if (detalle_original && j>1) cat("\n\n{{< pagebreak >}}\n\n")
+  cat("\n\n## ",titulos[j],"\n\n**Resultado** · ",formato_medida(k,actual$valores[k]),"\n\n",sep="")
+  mostrar_codigo(codigos[j])
+  if (detalle_original) {
+    if (nzchar(salidas[j])) mostrar_codigo(salidas[j])
+    grafico_vih(k,actual$valores[k],bruto)
+    if (nzchar(comentarios[j])) cat("\n\n**Comentario del responsable** · ",comentarios[j],"\n\n")
+    cat("\n\n**Interpretación** · ",interpretaciones[j],"\n\n")
+  }
+}
+```
+
+```{r}
+#| results: asis
+#| fig-width: 6.1
+#| fig-height: 2.6
+k <- 8
+if (isTRUE(params$anexo) && k %in% pasos) {
+  j <- match(k, ids_codigo)
+  if (detalle_original && j>1) cat("\n\n{{< pagebreak >}}\n\n")
+  cat("\n\n## ",titulos[j],"\n\n**Resultado** · ",formato_medida(k,actual$valores[k]),"\n\n",sep="")
+  mostrar_codigo(codigos[j])
+  if (detalle_original) {
+    if (nzchar(salidas[j])) mostrar_codigo(salidas[j])
+    grafico_vih(k,actual$valores[k],bruto)
+    if (nzchar(comentarios[j])) cat("\n\n**Comentario del responsable** · ",comentarios[j],"\n\n")
+    cat("\n\n**Interpretación** · ",interpretaciones[j],"\n\n")
+  }
+}
+```
+
+```{r}
+#| results: asis
+#| fig-width: 6.1
+#| fig-height: 2.6
+k <- 9
+if (isTRUE(params$anexo) && k %in% pasos) {
+  j <- match(k, ids_codigo)
+  if (detalle_original && j>1) cat("\n\n{{< pagebreak >}}\n\n")
+  cat("\n\n## ",titulos[j],"\n\n**Resultado** · ",formato_medida(k,actual$valores[k]),"\n\n",sep="")
+  mostrar_codigo(codigos[j])
+  if (detalle_original) {
+    if (nzchar(salidas[j])) mostrar_codigo(salidas[j])
+    grafico_vih(k,actual$valores[k],bruto)
+    if (nzchar(comentarios[j])) cat("\n\n**Comentario del responsable** · ",comentarios[j],"\n\n")
+    cat("\n\n**Interpretación** · ",interpretaciones[j],"\n\n")
+  }
+}
+```
+
+```{r}
+#| results: asis
+#| fig-width: 6.1
+#| fig-height: 2.6
+k <- 10
+if (isTRUE(params$anexo) && k %in% pasos) {
+  j <- match(k, ids_codigo)
+  if (detalle_original && j>1) cat("\n\n{{< pagebreak >}}\n\n")
+  cat("\n\n## ",titulos[j],"\n\n**Resultado** · ",formato_medida(k,actual$valores[k]),"\n\n",sep="")
+  mostrar_codigo(codigos[j])
+  if (detalle_original) {
+    if (nzchar(salidas[j])) mostrar_codigo(salidas[j])
+    grafico_vih(k,actual$valores[k],bruto)
+    if (nzchar(comentarios[j])) cat("\n\n**Comentario del responsable** · ",comentarios[j],"\n\n")
+    cat("\n\n**Interpretación** · ",interpretaciones[j],"\n\n")
+  }
+}
+```
+
+```{r}
+#| results: asis
+#| fig-width: 6.1
+#| fig-height: 2.6
+k <- 11
+if (isTRUE(params$anexo) && k %in% pasos) {
+  j <- match(k, ids_codigo)
+  if (detalle_original && j>1) cat("\n\n{{< pagebreak >}}\n\n")
+  cat("\n\n## ",titulos[j],"\n\n**Resultado** · ",formato_medida(k,actual$valores[k]),"\n\n",sep="")
+  mostrar_codigo(codigos[j])
+  if (detalle_original) {
+    if (nzchar(salidas[j])) mostrar_codigo(salidas[j])
+    grafico_vih(k,actual$valores[k],bruto)
+    if (nzchar(comentarios[j])) cat("\n\n**Comentario del responsable** · ",comentarios[j],"\n\n")
+    cat("\n\n**Interpretación** · ",interpretaciones[j],"\n\n")
+  }
+}
+```
+
+```{r}
+#| results: asis
+#| fig-width: 6.1
+#| fig-height: 2.6
+k <- 12
+if (isTRUE(params$anexo) && k %in% pasos) {
+  j <- match(k, ids_codigo)
+  if (detalle_original && j>1) cat("\n\n{{< pagebreak >}}\n\n")
+  cat("\n\n## ",titulos[j],"\n\n**Resultado** · ",formato_medida(k,actual$valores[k]),"\n\n",sep="")
+  mostrar_codigo(codigos[j])
+  if (detalle_original) {
+    if (nzchar(salidas[j])) mostrar_codigo(salidas[j])
+    grafico_vih(k,actual$valores[k],bruto)
+    if (nzchar(comentarios[j])) cat("\n\n**Comentario del responsable** · ",comentarios[j],"\n\n")
+    cat("\n\n**Interpretación** · ",interpretaciones[j],"\n\n")
+  }
+}
+```

@@ -1,0 +1,6 @@
+{
+  "nombre": "Academic Course Creator",
+  "descripcion": "Crea cursos en Quarto con lecciones, datos de práctica y ejercicios resueltos.",
+  "ejemplo": "Bioestadística aplicada al VIH con R en el navegador e informe de seguimiento.",
+  "icono": "estadistica"
+}
