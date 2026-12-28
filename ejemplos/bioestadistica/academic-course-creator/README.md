@@ -6,7 +6,7 @@
 
 Preparé este [curso de 6 lecciones y 12 ejercicios](https://aula-bioestadistica-vih.carlos9106.chatgpt.site/) con Codex y [Academic Course Creator 1.1.0](../../../skills/academic-course-creator/SKILL.md). Todos los registros son simulados. Puedes practicar en el navegador sin instalar R ni descargar archivos.
 
-**[Ir al ejercicio 10](https://aula-bioestadistica-vih.carlos9106.chatgpt.site/day1/estratos.html#ejercicio-10)** · [Copiar el prompt para Codex](#crea-tu-propio-curso-con-codex) · [Ver la demostración](#demostración-en-23-segundos)
+**[Ir al ejercicio 10](https://aula-bioestadistica-vih.carlos9106.chatgpt.site/day1/estratos.html#ejercicio-10)** · [Copiar el prompt para Codex](#crea-tu-propio-curso-con-codex) · [Ver la demostración](#demostración-en-15-segundos)
 
 ## Repite la prueba en el navegador
 
@@ -92,7 +92,7 @@ La skill aporta la estructura de Quarto y las plantillas docentes. Para esta aul
 
 El [código de comprobación en R](verificar.R) contiene las 12 preguntas, los cálculos y los valores esperados. Para comprobarlos fuera del aula, ejecuta `Rscript verificar.R` desde esta carpeta con la subcarpeta `datos/` intacta. Basta con R base y sus paquetes estándar. La tabla de primera consulta y el padrón de TAR representan grupos distintos. Solo el padrón y el laboratorio comparten identificadores.
 
-## Demostración en 23 segundos
+## Demostración en 15 segundos
 
 <p align="center">
   <a href="demostracion.gif"><img src="demostracion.gif" width="420" alt="Demostración en Codex. Se instala la skill, se crea el curso, se corrige el recuento de carga viral en R y se obtiene el informe de seguimiento."></a>
