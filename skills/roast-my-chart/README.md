@@ -18,10 +18,10 @@ La revisión también indica qué funciona y qué queda por comprobar. Si compar
 
 ## Instalación
 
-Con Node.js y la [CLI de Skills](https://github.com/vercel-labs/skills), ejecuta este comando en la carpeta de tu proyecto.
+Con Node.js 20 o posterior y Git, ejecuta este comando en la carpeta del proyecto. Instala la skill en Codex y Claude Code sin activar actualizaciones automáticas.
 
 ```bash
-npx skills add CarlosPinto91/EpiSkills --skill roast-my-chart
+npx CarlosPinto91/EpiSkills instalar roast-my-chart
 ```
 
 Para instalarla manualmente, [descarga EpiSkills en ZIP](https://github.com/CarlosPinto91/EpiSkills/archive/refs/heads/main.zip), descomprime el archivo y copia la carpeta completa `skills/roast-my-chart` al directorio de skills de tu agente. Conserva la subcarpeta `references` para que pueda leer las fichas.

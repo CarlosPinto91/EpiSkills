@@ -20,10 +20,10 @@ Para este ejemplo, Carlos Andrés Pinto Díaz adaptó el curso al aprendizaje au
 
 Para hacer los ejercicios basta con abrir el aula. Para crear un curso como este, abre una carpeta de proyecto en Codex y [copia el prompt completo](../../ejemplos/bioestadistica/academic-course-creator/#crea-tu-propio-curso-con-codex). Incluye la instalación desde GitHub y la creación del curso en una sola instrucción.
 
-Si prefieres instalar solo esta skill desde la terminal, usa Node.js y la [CLI de Skills](https://github.com/vercel-labs/skills) en la carpeta del proyecto.
+Para instalar solo esta skill, abre la terminal en la carpeta del proyecto con Node.js 20 o posterior y Git. El mismo comando prepara Codex y Claude Code sin activar actualizaciones automáticas.
 
 ```bash
-npx skills add CarlosPinto91/EpiSkills --skill academic-course-creator
+npx CarlosPinto91/EpiSkills instalar academic-course-creator
 ```
 
 También puedes [descargar la skill en ZIP](../../descargas/academic-course-creator.zip?raw=true). Para instalarla manualmente, descomprime la carpeta `academic-course-creator` en el directorio de skills de tu agente. Conserva las [plantillas](assets/) y las [referencias](references/).

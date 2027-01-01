@@ -1,0 +1,6 @@
+{
+  "nombre": "Self-Review",
+  "descripcion": "Revisa un borrador y permite rastrear sus cifras hasta las tablas del estudio original.",
+  "ejemplo": "Corregir el dato global sin perder el resultado por edad.",
+  "icono": "tabla"
+}

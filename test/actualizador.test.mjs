@@ -81,6 +81,56 @@ test('dos agentes, una tarea, publicaciones nuevas, cambios locales y baja sin b
   assert.ok(fs.existsSync(file('.claude','mapas')));
 });
 
+test('instalar citas comparte la selección en ambos agentes sin crear una suscripción', async t => {
+  const { job, file } = sandbox(t);
+  const { add } = fixture(t);
+  const names = ['verify-refs', 'fulltext-retrieval', 'self-review'];
+  const noTask = () => assert.fail('No debe registrar una tarea');
+  add('otra','otra');
+  for (const name of names) add(name,'ejemplo');
+  await manage(job,'instalar','citas',noTask);
+  for (const dir of ['.agents','.claude']) {
+    for (const name of names) assert.ok(fs.existsSync(file(dir,name)));
+    assert.ok(!fs.existsSync(file(dir,'otra')));
+  }
+  assert.ok(!fs.existsSync(path.join(job.folder,'config.json')));
+  assert.ok(!fs.existsSync(job.entry));
+  fs.writeFileSync(file('.agents','verify-refs'),'edición local');
+  const newer = add('verify-refs','revisión');
+  await manage(job,'instalar','citas',noTask);
+  assert.equal(fs.readFileSync(file('.agents','verify-refs'),'utf8'),'edición local');
+  assert.equal(fs.readFileSync(file('.claude','verify-refs'),'utf8'),newer);
+});
+
+test('instalar rechaza selecciones incompletas antes de tocar el proyecto', async t => {
+  const { job, project } = sandbox(t);
+  const { add } = fixture(t);
+  add('verify-refs','primera');
+  await assert.rejects(manage(job,'instalar','citas'),/fulltext-retrieval, self-review/);
+  await assert.rejects(manage(job,'instalar','no-existe'),/no-existe/);
+  await assert.rejects(manage(job,'instalar','..\/fuera'),/instalar/);
+  assert.deepEqual(fs.readdirSync(project),[]);
+});
+
+test('instalar una skill o el catálogo respeta la configuración semanal anterior', async t => {
+  const { job, file } = sandbox(t);
+  const { add } = fixture(t);
+  add('tasas','primera');
+  await manage(job,'activar','codex',()=>{});
+  const settings = path.join(job.folder,'config.json');
+  const before = fs.readFileSync(settings,'utf8');
+  const noTask = () => assert.fail('No debe modificar la tarea existente');
+  add('mapas','mapa');
+  await manage(job,'instalar','mapas',noTask);
+  assert.ok(fs.existsSync(file('.claude','mapas')));
+  assert.ok(!fs.existsSync(file('.claude','tasas')));
+  await manage(job,'instalar',undefined,noTask);
+  for (const dir of ['.agents','.claude']) {
+    for (const skill of ['tasas','mapas']) assert.ok(fs.existsSync(file(dir,skill)));
+  }
+  assert.equal(fs.readFileSync(settings,'utf8'),before);
+});
+
 test('cada selección escribe solo en el agente elegido', async t => {
   const { add } = fixture(t);
   add('tasas','una');

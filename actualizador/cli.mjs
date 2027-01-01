@@ -11,7 +11,9 @@ import { DEFAULT_SCHEDULE, weekly } from './schedule.mjs';
 
 const script = fileURLToPath(import.meta.url);
 const choices = new Map([['codex',['codex']], ['claude',['claude']], ['ambos',['codex','claude']]]);
-const usage = 'npx CarlosPinto91/EpiSkills [codex|claude|ambos|estado|actualizar|desactivar]';
+const citationSkills = ['verify-refs', 'fulltext-retrieval', 'self-review'];
+const usage = 'npx CarlosPinto91/EpiSkills instalar [citas|nombre-de-skill]\n'
+  + 'npx CarlosPinto91/EpiSkills [codex|claude|ambos|estado|actualizar|desactivar]';
 
 export function plan(project, home = os.homedir()) {
   project = fs.realpathSync(project);
@@ -80,13 +82,16 @@ export async function manage(job, action, target, schedule = timer, source = cat
   const { folder, project, label } = job;
   const configFile = path.join(folder, 'config.json');
   const last = path.join(folder, 'ultima.json');
-  if (action === 'activar') {
+  if (action === 'activar' || action === 'instalar') {
     if (project === path.parse(project).root || project === fs.realpathSync(job.home)) {
       throw Error('Ejecuta el comando en una carpeta de proyecto.');
     }
-    const selected = await select(target);
-    if (!selected) return;
-    target = selected;
+    if (action === 'activar') {
+      target = await select(target);
+      if (!target) return;
+    } else if (target !== undefined && !/^[a-z0-9][a-z0-9-]{0,63}$/.test(target)) {
+      throw Error(usage);
+    }
     directory(path.dirname(folder));
     directory(folder);
   } else if (!fs.existsSync(folder)) {
@@ -98,6 +103,20 @@ export async function manage(job, action, target, schedule = timer, source = cat
   try {
     const prev = readJSON(configFile, null);
     if (prev && prev.project !== project) throw Error('La configuración corresponde a otro proyecto.');
+    if (action === 'instalar') {
+      // One selection, both project locations. Leave existing subscriptions untouched.
+      const remote = await source();
+      const names = target === 'citas' ? citationSkills : target ? [target] : null;
+      const skills = remote.skills.filter(s => !names || names.includes(s.name));
+      if (names && skills.length !== names.length) {
+        throw Error('Faltan skills en el catálogo: ' + names.filter(n => !skills.some(s => s.name === n)).join(', '));
+      }
+      const report = await sync({ project, agents: choices.get('ambos') }, folder, () => ({ ...remote, skills }));
+      printReport({ ...report, date: new Date().toISOString() });
+      if (report.errors.length) throw Error('Instalación incompleta. Revisa los errores y repite el comando.');
+      console.log('Abre una sesión nueva de Codex o Claude Code en este proyecto.');
+      return;
+    }
     if (action === 'estado') {
       console.log('Suscripción: ' + (prev?.enabled ? prev.agents.join(' + ') : 'inactiva'));
       if (prev?.enabled) {
@@ -175,10 +194,10 @@ export async function manage(job, action, target, schedule = timer, source = cat
 async function main() {
   const args = process.argv.slice(2);
   if (choices.has(args[0]) || args[0] === 'claude-code') args.unshift('activar');
-  const [action = 'activar', target, extra] = args;
+  const [action = 'activar', target] = args;
   if (action === '--help' || action === '-h') return console.log(usage);
-  if (extra || !['activar','estado','actualizar','desactivar','tarea'].includes(action)
-    || (target && action !== 'activar')) throw Error(usage);
+  if (args.length > 2 || !['activar','instalar','estado','actualizar','desactivar','tarea'].includes(action)
+    || (target !== undefined && !['activar','instalar'].includes(action))) throw Error(usage);
   if (action === 'tarea') {
     const config = readJSON(path.join(path.dirname(script),'config.json'));
     if (!config?.enabled) return;

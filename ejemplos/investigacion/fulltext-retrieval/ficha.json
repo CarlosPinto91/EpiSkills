@@ -1,0 +1,6 @@
+{
+  "nombre": "Full-Text Retrieval",
+  "descripcion": "Busca artículos de acceso abierto por DOI y registra cuáles quedan pendientes.",
+  "ejemplo": "Localizar el estudio original y abrir la tabla 2.",
+  "icono": "informe"
+}

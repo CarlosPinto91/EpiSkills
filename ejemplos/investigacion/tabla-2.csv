@@ -1,0 +1,5 @@
+fila_original,grupo,n_tres_brazos,reduccion_relativa_pct,ic95_inferior_pct,ic95_superior_pct,comparacion,doi
+Overall,Análisis global,3234,58,48,66,Intervención sobre el estilo de vida frente al placebo,10.1056/NEJMoa012512
+25-44 yr,25 a 44 años,1000,48,27,63,Intervención sobre el estilo de vida frente al placebo,10.1056/NEJMoa012512
+45-59 yr,45 a 59 años,1586,59,44,70,Intervención sobre el estilo de vida frente al placebo,10.1056/NEJMoa012512
+≥60 yr,60 años o más,648,71,51,83,Intervención sobre el estilo de vida frente al placebo,10.1056/NEJMoa012512

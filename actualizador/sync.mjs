@@ -30,7 +30,7 @@ export function directory(dir) {
 
 async function download(url, limit = MAX_BYTES) {
   const response = await fetch(url, {
-    headers: { 'User-Agent': 'EpiSkills/1.2' },
+    headers: { 'User-Agent': 'EpiSkills/1.3' },
     redirect: 'error', signal: AbortSignal.timeout(25000)
   });
   if (!response.ok) throw Error('GitHub respondió HTTP ' + response.status);
