@@ -18,13 +18,13 @@ Para reunir varias skills en una subcategoría, sigue el [ejemplo de verificaci�
 {
   "tipo": "subcategoria",
   "nombre": "Verificación de citas y datos",
-  "ejemplo": "¿La reducción del 71 % corresponde a todos los participantes o a un subgrupo?"
+  "descripcion": "Verifican las referencias bibliográficas, buscan el texto completo de los estudios y ayudan a contrastar las cifras y afirmaciones del documento con los resultados originales."
 }
 ~~~
 
 Dentro de esa carpeta, crea una carpeta por skill con su ejemplo y su `ficha.json`. El campo opcional `paso` acepta enteros positivos y ordena las skills según la secuencia de trabajo. Las que no tengan número se muestran después, por nombre. Cada skill mantiene una sola copia en `skills/<nombre>/`.
 
-En la portada, **Probar** abre el ejercicio común y **Ver skills** lleva a la tabla de la subcategoría. La página del ejercicio se edita a mano, como en las demás pruebas.
+En `descripcion` explica qué hacen las skills en conjunto. Este texto aparece en la columna **¿Para qué sirve?** de la portada. El caso práctico va en el README del ejercicio, al que se llega con **Probar**. **Ver skills** lleva a la tabla de la subcategoría.
 
 ## 2. Publica los archivos en `main`
 

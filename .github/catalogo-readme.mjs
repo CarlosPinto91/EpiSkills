@@ -47,7 +47,7 @@ function table(rows, { examples = false, grouped = false, subcategory = '' } = {
     '<table width="100%">',
     '  <tr>',
     '    <th width="296" align="left">' + (grouped ? 'Subcategoría' : 'Skill') + '</th>',
-    '    <th width="420" align="left">' + (examples || grouped ? 'Ejemplo' : '¿Para qué sirve?') + '</th>',
+    '    <th width="420" align="left">' + (examples ? 'Ejemplo' : '¿Para qué sirve?') + '</th>',
     '    <th width="150" align="left">Enlaces</th>',
     '  </tr>'
   ];
@@ -62,7 +62,7 @@ function table(rows, { examples = false, grouped = false, subcategory = '' } = {
     lines.push(
       '  <tr>',
       '    <td width="296" valign="middle"' + (grouped ? '' : ' nowrap') + '><a href="' + page + '"><img src="' + icon + '" width="48" height="48" alt="' + name + '" align="center"></a> &nbsp; <strong><a href="' + page + '">' + name + '</a></strong></td>',
-      '    <td width="420" valign="middle">' + text(examples || grouped ? item.example : item.description) + '</td>',
+      '    <td width="420" valign="middle">' + text(examples ? item.example : item.description) + '</td>',
       '    <td width="150" valign="middle" nowrap><a href="' + demo + '">Probar</a>&nbsp;|&nbsp;<a href="' + more + '">' + label + '</a></td>',
       '  </tr>'
     );
@@ -113,7 +113,7 @@ export function generate(root) {
         register(id, folder, group.rows, card);
         continue;
       }
-      const sub = { id, category, name: card.nombre, example: card.ejemplo, rows: [] };
+      const sub = { id, category, name: card.nombre, description: card.descripcion, rows: [] };
       group.subcategories.push(sub);
       for (const child of folders(folder)) {
         const demo = path.join(folder, child);
@@ -164,9 +164,10 @@ export function generate(root) {
       for (const sub of active) {
         sub.rows.sort((a,b) => a.step - b.step || byName(a,b));
         sub.icon = sub.rows[0].icon;
+        sub.description ??= sub.rows.map(row => row.description).join(' ');
         const link = sub.id + '/';
         examples.push('<a name="' + sub.id + '"></a>\n\n### <a href="' + link + '">' + text(sub.name) + '</a>',
-          '<p>' + text(sub.example) + ' <a href="' + link + '"><strong>Probar el ejercicio</strong></a></p>',
+          '<p>' + text(sub.description) + ' <a href="' + link + '"><strong>Probar el ejercicio</strong></a></p>',
           table(sub.rows, { examples: true, subcategory: link }));
       }
       main.push(table(active, { grouped: true }));

@@ -47,12 +47,12 @@ EpiSkills instala todas las skills y activa las **actualizaciones automáticas**
 <table width="100%">
   <tr>
     <th width="296" align="left">Subcategoría</th>
-    <th width="420" align="left">Ejemplo</th>
+    <th width="420" align="left">¿Para qué sirve?</th>
     <th width="150" align="left">Enlaces</th>
   </tr>
   <tr>
     <td width="296" valign="middle"><a href="ejemplos/investigacion/citas/"><img src="recursos/automaticos/verify-refs.png" width="48" height="48" alt="Verificación de citas y datos" align="center"></a> &nbsp; <strong><a href="ejemplos/investigacion/citas/">Verificación de citas y datos</a></strong></td>
-    <td width="420" valign="middle">Reviso un informe sobre diabetes. ¿La reducción del 71 % corresponde a todos los participantes o a un subgrupo?</td>
+    <td width="420" valign="middle">Verifican las referencias bibliográficas, buscan el texto completo de los estudios y ayudan a contrastar las cifras y afirmaciones del documento con los resultados originales.</td>
     <td width="150" valign="middle" nowrap><a href="ejemplos/investigacion/citas/">Probar</a>&nbsp;|&nbsp;<a href="ejemplos/investigacion/#citas">Ver skills</a></td>
   </tr>
 </table>

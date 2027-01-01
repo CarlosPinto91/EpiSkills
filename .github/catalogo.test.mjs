@@ -56,7 +56,7 @@ test('muestra una fila para la subcategoría y conserva el orden y las rutas de 
   const base = 'ejemplos/investigacion/citas/';
   write(base + 'README.md', '# Mi ejercicio\n');
   write(base + 'ficha.json', JSON.stringify({
-    tipo: 'subcategoria', nombre: 'Citas & datos', ejemplo: '¿El valor es <5?'
+    tipo: 'subcategoria', nombre: 'Citas & datos', descripcion: 'Comparan cifras y fuentes.', ejemplo: '¿El valor es <5?'
   }));
   for (const [i, id] of ['verificar','buscar','comparar'].entries()) {
     skill(id, 'investigacion/citas');
@@ -66,13 +66,16 @@ test('muestra una fila para la subcategoría y conserva el orden y las rutas de 
   build();
   const main = read();
   assert.equal(main.match(/>Probar<\/a>/g).length, 2);
-  assert.ok(main.includes('Citas &amp; datos') && main.includes('¿El valor es &lt;5?'));
+  assert.ok(main.includes('Citas &amp; datos') && main.includes('Comparan cifras y fuentes.'));
+  assert.ok(main.includes('>¿Para qué sirve?</th>') && !main.includes('>Ejemplo</th>'));
+  assert.ok(!main.includes('¿El valor es') && !main.includes('Paso 1'));
   assert.ok(main.includes('href="ejemplos/investigacion/citas/">Probar'));
   assert.ok(main.includes('href="ejemplos/investigacion/#citas">Ver skills'));
   assert.ok(!main.includes('skills/verificar/'));
   assert.ok(main.includes('href="ejemplos/investigacion/tasas/">Probar'));
   const index = read('ejemplos/investigacion/README.md');
   assert.ok(index.includes('<a name="citas">'));
+  assert.ok(index.includes('Comparan cifras y fuentes.') && index.includes('>Ejemplo</th>'));
   assert.ok(index.indexOf('Paso 1') < index.indexOf('Paso 2') && index.indexOf('Paso 2') < index.indexOf('Paso 3'));
   assert.ok(index.includes('href="citas/verificar/">Probar'));
   assert.ok(index.includes('href="../../skills/buscar/SKILL.md">Código'));
