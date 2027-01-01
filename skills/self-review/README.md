@@ -1,10 +1,10 @@
-[EpiSkills](../../) / [Investigación clínica y epidemiológica](../../ejemplos/investigacion/)
+[EpiSkills](../../) / [Investigación clínica y epidemiológica](../../ejemplos/investigacion/) / [Verificación de citas y datos](../../ejemplos/investigacion/citas/)
 
 # Self-Review
 
 Revisa tu propio manuscrito. Para el ejemplo de Monteluz usamos la [fase de cotejo numérico con la fuente](references/phases/phase2_5a_source_fidelity.md). Algunas revisiones especializadas del paquete original remiten a otras skills. Esta selección incluye los tres componentes del ejercicio.
 
-**[Probar con el informe de Monteluz](../../ejemplos/investigacion/self-review/)** · [Instalar las tres skills](../../ejemplos/investigacion/#instalar-solo-estas-tres-skills) · [Instrucciones de la skill](SKILL.md)
+**[Probar con el informe de Monteluz](../../ejemplos/investigacion/citas/self-review/)** · [Instalar las tres skills](../../ejemplos/investigacion/citas/#instalar-las-tres-skills) · [Instrucciones de la skill](SKILL.md)
 
 ## Instalar solo Self-Review
 

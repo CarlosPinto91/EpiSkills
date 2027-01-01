@@ -1,10 +1,10 @@
-[EpiSkills](../../) / [Investigación clínica y epidemiológica](../../ejemplos/investigacion/)
+[EpiSkills](../../) / [Investigación clínica y epidemiológica](../../ejemplos/investigacion/) / [Verificación de citas y datos](../../ejemplos/investigacion/citas/)
 
 # Full-Text Retrieval
 
 Busca copias de acceso abierto de los DOI indicados. Si no encuentra un PDF, registra el pendiente. Puedes aportar una copia autorizada o consultar el texto completo en el sitio del editor o en PubMed Central. Para consultar Unpaywall, el descargador necesita un correo de contacto. La conversión opcional de PDF a Markdown tiene requisitos adicionales.
 
-**[Probar con el informe de Monteluz](../../ejemplos/investigacion/fulltext-retrieval/)** · [Instalar las tres skills](../../ejemplos/investigacion/#instalar-solo-estas-tres-skills) · [Instrucciones de la skill](SKILL.md)
+**[Probar con el informe de Monteluz](../../ejemplos/investigacion/citas/fulltext-retrieval/)** · [Instalar las tres skills](../../ejemplos/investigacion/citas/#instalar-las-tres-skills) · [Instrucciones de la skill](SKILL.md)
 
 ## Instalar solo Full-Text Retrieval
 

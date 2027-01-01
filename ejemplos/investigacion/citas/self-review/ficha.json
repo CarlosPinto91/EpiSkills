@@ -1,6 +1,7 @@
 {
   "nombre": "Self-Review",
   "descripcion": "Revisa un borrador y permite rastrear sus cifras hasta las tablas del estudio original.",
-  "ejemplo": "Corregir el dato global sin perder el resultado por edad.",
-  "icono": "tabla"
+  "ejemplo": "Comparo el 71 % del informe con la fila del análisis global y propongo el cambio en Word.",
+  "icono": "tabla",
+  "paso": 3
 }

@@ -1,8 +1,8 @@
-[Investigación clínica y epidemiológica](../) / [Full-Text Retrieval](../../../skills/fulltext-retrieval/)
+[Investigación clínica y epidemiológica](../../) / [Verificación de citas y datos](../) / [Full-Text Retrieval](../../../../skills/fulltext-retrieval/)
 
 # Localizar la tabla original del estudio
 
-[Instalar las tres skills](../#instalar-solo-estas-tres-skills) · [Descargar los identificadores](../articulo.tsv)
+[Instalar las tres skills](../#instalar-las-tres-skills) · [Descargar los identificadores](../articulo.tsv)
 
 ### Repite la prueba
 

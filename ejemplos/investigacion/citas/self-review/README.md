@@ -1,8 +1,8 @@
-[Investigación clínica y epidemiológica](../) / [Self-Review](../../../skills/self-review/)
+[Investigación clínica y epidemiológica](../../) / [Verificación de citas y datos](../) / [Self-Review](../../../../skills/self-review/)
 
 # ¿Qué porcentaje corresponde al análisis global?
 
-[Instalar las tres skills](../#instalar-solo-estas-tres-skills) · [Abrir el borrador de Word](../informe.docx?raw=true)
+[Instalar las tres skills](../#instalar-las-tres-skills) · [Abrir el borrador de Word](../informe.docx?raw=true)
 
 ### Repite la prueba
 
@@ -10,7 +10,7 @@
 
 ### Del borrador al artículo
 
-Seguimos la [fase de contraste numérico](../../../skills/self-review/references/phases/phase2_5a_source_fidelity.md) para una afirmación. El ejercicio se limita a esa cifra. Los controles de aritmética por sí solos no determinan a qué población corresponde un porcentaje.
+Seguimos la [fase de contraste numérico](../../../../skills/self-review/references/phases/phase2_5a_source_fidelity.md) para una afirmación. El ejercicio se limita a esa cifra. Los controles de aritmética por sí solos no determinan a qué población corresponde un porcentaje.
 
 | Población en la tabla 2 | Reducción relativa de la incidencia de diabetes tipo 2 frente al placebo | IC del 95 % |
 | --- | ---: | ---: |

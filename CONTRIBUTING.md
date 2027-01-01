@@ -10,6 +10,22 @@ La carpeta del ejemplo determina en qué tabla aparece la skill. Por ejemplo, la
 
 Usa minúsculas, números y guiones para las carpetas. Para personalizar el título de una categoría, escribe un encabezado como `## Visualización de datos` en `ejemplos/<categoria>/README.md`, antes de la tabla.
 
+### Varias skills para un mismo ejercicio
+
+Para reunir varias skills en una subcategoría, sigue el [ejemplo de verificación de citas y datos](ejemplos/investigacion/citas/). En `ejemplos/<categoria>/<subcategoria>/` coloca el ejercicio común en `README.md` y crea una [ficha](ejemplos/investigacion/citas/ficha.json) como esta.
+
+~~~json
+{
+  "tipo": "subcategoria",
+  "nombre": "Verificación de citas y datos",
+  "ejemplo": "¿La reducción del 71 % corresponde a todos los participantes o a un subgrupo?"
+}
+~~~
+
+Dentro de esa carpeta, crea una carpeta por skill con su ejemplo y su `ficha.json`. El campo opcional `paso` acepta enteros positivos y ordena las skills según la secuencia de trabajo. Las que no tengan número se muestran después, por nombre. Cada skill mantiene una sola copia en `skills/<nombre>/`.
+
+En la portada, **Probar** abre el ejercicio común y **Ver skills** lleva a la tabla de la subcategoría. La página del ejercicio se edita a mano, como en las demás pruebas.
+
 ## 2. Publica los archivos en `main`
 
 Usa el mismo identificador en las dos rutas y en el campo `name` de `SKILL.md`. En este ejemplo es `roast-my-chart`.

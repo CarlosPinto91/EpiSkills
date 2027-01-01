@@ -1,10 +1,10 @@
-[EpiSkills](../../) / [Investigación clínica y epidemiológica](../../ejemplos/investigacion/)
+[EpiSkills](../../) / [Investigación clínica y epidemiológica](../../ejemplos/investigacion/) / [Verificación de citas y datos](../../ejemplos/investigacion/citas/)
 
 # Verify Refs
 
 Usa PubMed, Crossref y OpenAlex para contrastar los datos bibliográficos. Incluye **Claim Fidelity**, que crea una tabla con las frases detectadas y la evidencia disponible. Una referencia con estado `OK` puede tener una cifra `not_assessed`.
 
-**[Probar con el informe de Monteluz](../../ejemplos/investigacion/verify-refs/)** · [Instalar las tres skills](../../ejemplos/investigacion/#instalar-solo-estas-tres-skills) · [Instrucciones de la skill](SKILL.md)
+**[Probar con el informe de Monteluz](../../ejemplos/investigacion/citas/verify-refs/)** · [Instalar las tres skills](../../ejemplos/investigacion/citas/#instalar-las-tres-skills) · [Instrucciones de la skill](SKILL.md)
 
 ## Instalar solo Verify Refs
 

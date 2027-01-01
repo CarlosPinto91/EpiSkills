@@ -1,8 +1,8 @@
-[Investigación clínica y epidemiológica](../) / [Verify Refs](../../../skills/verify-refs/)
+[Investigación clínica y epidemiológica](../../) / [Verificación de citas y datos](../) / [Verify Refs](../../../../skills/verify-refs/)
 
 # ¿La referencia respalda el porcentaje del informe?
 
-[Instalar las tres skills](../#instalar-solo-estas-tres-skills) · [Descargar el ejercicio](../Practica-Monteluz.zip?raw=true)
+[Instalar las tres skills](../#instalar-las-tres-skills) · [Descargar el ejercicio](../Practica-Monteluz.zip?raw=true)
 
 ### Repite la prueba
 

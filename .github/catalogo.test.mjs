@@ -51,6 +51,55 @@ test('agrupa por categoría, ordena, conserva los demás bloques y genera enlace
   assert.equal(build(), 0);
 });
 
+test('muestra una fila para la subcategoría y conserva el orden y las rutas de cada paso', t => {
+  const { read, write, skill, file, build } = repo(t);
+  const base = 'ejemplos/investigacion/citas/';
+  write(base + 'README.md', '# Mi ejercicio\n');
+  write(base + 'ficha.json', JSON.stringify({
+    tipo: 'subcategoria', nombre: 'Citas & datos', ejemplo: '¿El valor es <5?'
+  }));
+  for (const [i, id] of ['verificar','buscar','comparar'].entries()) {
+    skill(id, 'investigacion/citas');
+    write(base + id + '/ficha.json', JSON.stringify({ paso: i + 1, ejemplo: 'Paso ' + (i + 1) }));
+  }
+  skill('tasas', 'investigacion');
+  build();
+  const main = read();
+  assert.equal(main.match(/>Probar<\/a>/g).length, 2);
+  assert.ok(main.includes('Citas &amp; datos') && main.includes('¿El valor es &lt;5?'));
+  assert.ok(main.includes('href="ejemplos/investigacion/citas/">Probar'));
+  assert.ok(main.includes('href="ejemplos/investigacion/#citas">Ver skills'));
+  assert.ok(!main.includes('skills/verificar/'));
+  assert.ok(main.includes('href="ejemplos/investigacion/tasas/">Probar'));
+  const index = read('ejemplos/investigacion/README.md');
+  assert.ok(index.includes('<a name="citas">'));
+  assert.ok(index.indexOf('Paso 1') < index.indexOf('Paso 2') && index.indexOf('Paso 2') < index.indexOf('Paso 3'));
+  assert.ok(index.includes('href="citas/verificar/">Probar'));
+  assert.ok(index.includes('href="../../skills/buscar/SKILL.md">Código'));
+  assert.ok(index.includes('src="../../recursos/comparar.png"'));
+  assert.equal(read(base + 'README.md'), '# Mi ejercicio\n');
+  assert.equal(build(), 0);
+  for (const id of ['verificar','buscar','comparar']) fs.unlinkSync(file('skills/' + id + '/SKILL.md'));
+  build();
+  assert.ok(!read().includes('Citas &amp; datos'));
+  assert.ok(!read('ejemplos/investigacion/README.md').includes('citas/'));
+  assert.ok(read().includes('TASAS'));
+});
+
+test('rechaza pasos inválidos y ejemplos repetidos en distintos niveles sin publicar cambios', t => {
+  const { read, write, skill, build } = repo(t);
+  const initial = read();
+  write('ejemplos/area/grupo/README.md', '# Grupo');
+  write('ejemplos/area/grupo/ficha.json', '{"tipo":"subcategoria","nombre":"Grupo","ejemplo":"Informe"}');
+  skill('datos', 'area/grupo');
+  write('ejemplos/area/grupo/datos/ficha.json', '{"paso":0}');
+  assert.throws(build, /entero positivo/);
+  write('ejemplos/area/grupo/datos/ficha.json', '{"paso":1}');
+  write('ejemplos/area/datos/README.md', '# Otro ejemplo');
+  assert.throws(build, /dos categorías o subcategorías/);
+  assert.equal(read(), initial);
+});
+
 test('las fichas se editan, se escapan los textos y las filas se trasladan o retiran sin duplicados', t => {
   const { read, write, skill, file, build } = repo(t);
   skill('prueba', 'mapas');

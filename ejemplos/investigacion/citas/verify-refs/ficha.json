@@ -1,6 +1,7 @@
 {
   "nombre": "Verify Refs",
   "descripcion": "Comprueba las referencias y enlaza cada afirmación identificada con su fuente para revisarla.",
-  "ejemplo": "La referencia es correcta. ¿La fuente respalda el 71 %?",
-  "icono": "evidencia"
+  "ejemplo": "Compruebo en PubMed si la referencia del informe corresponde al artículo citado.",
+  "icono": "evidencia",
+  "paso": 1
 }

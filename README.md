@@ -10,7 +10,7 @@ Con [Node.js 20 o posterior](https://nodejs.org/es/download) y [Git](https://git
 npx CarlosPinto91/EpiSkills instalar
 ~~~
 
-Para instalar **solo las tres skills de [verificación de citas](ejemplos/investigacion/)**, usa `npx CarlosPinto91/EpiSkills instalar citas`. Abre una sesión nueva en el proyecto. Estas instalaciones puntuales conservan tus cambios locales y no activan tareas programadas.
+Para instalar **solo las tres skills de [verificación de citas y datos](ejemplos/investigacion/citas/)**, usa `npx CarlosPinto91/EpiSkills instalar citas`. Abre una sesión nueva en el proyecto. Estas instalaciones puntuales conservan tus cambios locales y no activan tareas programadas.
 
 <details>
 <summary><strong>Recibir actualizaciones automáticas de todo el catálogo</strong></summary>
@@ -46,24 +46,14 @@ EpiSkills instala todas las skills y activa las **actualizaciones automáticas**
 
 <table width="100%">
   <tr>
-    <th width="296" align="left">Skill</th>
-    <th width="420" align="left">¿Para qué sirve?</th>
+    <th width="296" align="left">Subcategoría</th>
+    <th width="420" align="left">Ejemplo</th>
     <th width="150" align="left">Enlaces</th>
   </tr>
   <tr>
-    <td width="296" valign="middle" nowrap><a href="skills/fulltext-retrieval/"><img src="recursos/automaticos/fulltext-retrieval.png" width="48" height="48" alt="Full-Text Retrieval" align="center"></a> &nbsp; <strong><a href="skills/fulltext-retrieval/">Full-Text Retrieval</a></strong></td>
-    <td width="420" valign="middle">Busca artículos de acceso abierto por DOI y registra cuáles quedan pendientes.</td>
-    <td width="150" valign="middle" nowrap><a href="ejemplos/investigacion/fulltext-retrieval/">Probar</a>&nbsp;|&nbsp;<a href="skills/fulltext-retrieval/SKILL.md">Código</a></td>
-  </tr>
-  <tr>
-    <td width="296" valign="middle" nowrap><a href="skills/self-review/"><img src="recursos/automaticos/self-review.png" width="48" height="48" alt="Self-Review" align="center"></a> &nbsp; <strong><a href="skills/self-review/">Self-Review</a></strong></td>
-    <td width="420" valign="middle">Revisa un borrador y permite rastrear sus cifras hasta las tablas del estudio original.</td>
-    <td width="150" valign="middle" nowrap><a href="ejemplos/investigacion/self-review/">Probar</a>&nbsp;|&nbsp;<a href="skills/self-review/SKILL.md">Código</a></td>
-  </tr>
-  <tr>
-    <td width="296" valign="middle" nowrap><a href="skills/verify-refs/"><img src="recursos/automaticos/verify-refs.png" width="48" height="48" alt="Verify Refs" align="center"></a> &nbsp; <strong><a href="skills/verify-refs/">Verify Refs</a></strong></td>
-    <td width="420" valign="middle">Comprueba las referencias y enlaza cada afirmación identificada con su fuente para revisarla.</td>
-    <td width="150" valign="middle" nowrap><a href="ejemplos/investigacion/verify-refs/">Probar</a>&nbsp;|&nbsp;<a href="skills/verify-refs/SKILL.md">Código</a></td>
+    <td width="296" valign="middle"><a href="ejemplos/investigacion/citas/"><img src="recursos/automaticos/verify-refs.png" width="48" height="48" alt="Verificación de citas y datos" align="center"></a> &nbsp; <strong><a href="ejemplos/investigacion/citas/">Verificación de citas y datos</a></strong></td>
+    <td width="420" valign="middle">Reviso un informe sobre diabetes. ¿La reducción del 71 % corresponde a todos los participantes o a un subgrupo?</td>
+    <td width="150" valign="middle" nowrap><a href="ejemplos/investigacion/citas/">Probar</a>&nbsp;|&nbsp;<a href="ejemplos/investigacion/#citas">Ver skills</a></td>
   </tr>
 </table>
 

@@ -4,7 +4,7 @@
 
 ## Instalación puntual
 
-En la carpeta de tu proyecto, con Git y Node.js 20 o posterior, ejecuta `npx CarlosPinto91/EpiSkills instalar`. Para elegir una sola skill, añade su identificador, por ejemplo `npx CarlosPinto91/EpiSkills instalar roast-my-chart`. El grupo `instalar citas` incluye [las tres skills del ejercicio de Monteluz](../ejemplos/investigacion/).
+En la carpeta de tu proyecto, con Git y Node.js 20 o posterior, ejecuta `npx CarlosPinto91/EpiSkills instalar`. Para elegir una sola skill, añade su identificador, por ejemplo `npx CarlosPinto91/EpiSkills instalar roast-my-chart`. El grupo `instalar citas` incluye [las tres skills del ejercicio de Monteluz](../ejemplos/investigacion/citas/).
 
 Una sola descarga por skill sirve para los dos destinos del proyecto. Codex lee `.agents/skills/` y Claude Code lee `.claude/skills/`. Abre una sesión nueva para que tu asistente detecte los archivos. Repite el comando para actualizar la selección. Si ya tienes una suscripción, se mantiene su alcance y horario.
 
