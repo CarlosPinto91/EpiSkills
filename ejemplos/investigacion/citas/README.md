@@ -1,10 +1,10 @@
 [EpiSkills](../../../) / [Investigación clínica y epidemiológica](../) / Verificación de citas y datos
 
-# ¿A quién corresponde el 71 % del informe sobre diabetes?
+# ¿Las cifras del informe coinciden con las del artículo original?
 
-Preparé un informe en Word sobre prevención de la diabetes tipo 2. En el párrafo de resultados escribí que la intervención sobre el estilo de vida redujo un **71 %** la incidencia frente al placebo en todo el grupo. El artículo que cité sí incluye ese porcentaje. ¿Lo interpreté bien?
+Preparé un informe en Word sobre prevención de la diabetes tipo 2. La tarea es verificar las referencias y contrastar las cifras con los resultados originales. ¿Qué datos conservarías y cuáles revisarías antes de aprobar el documento?
 
-El Instituto de Salud Pública de Monteluz es ficticio. El error en el borrador es intencional. El artículo y los datos son reales.
+El Instituto de Salud Pública de Monteluz es ficticio. El ejercicio incluye un error intencional. El estudio y los datos son reales.
 
 **[Descargar el borrador en Word](informe.docx?raw=true)** · [Ver la demostración](#demostración-en-28-segundos) · [Descargar el ejercicio completo](Practica-Monteluz.zip?raw=true)
 
@@ -16,10 +16,15 @@ Abre una carpeta de proyecto y adjunta `informe.docx` al chat. Si trabajas en la
 Instala verify-refs, fulltext-retrieval y self-review desde
 https://github.com/CarlosPinto91/EpiSkills/tree/main/ejemplos/investigacion/citas
 
-Verifica la cita del informe adjunto. ¿El 71 % corresponde a todos los participantes o a un subgrupo?
+Revisa las cifras y las referencias del informe adjunto. Muéstrame qué no coincide con las fuentes originales y qué queda por verificar.
 ~~~
 
-Para comprobar la respuesta, pídele que te muestre la fila y la columna de la tabla original. Si solo puede consultar el resumen, deja la cifra pendiente de revisión.
+Pide una tabla con cada frase del informe, su referencia, el dato publicado y la página o fila donde se puede comprobar. Para cada discrepancia, revisa la evidencia antes de cambiar el documento.
+
+- Si el DOI lleva a otro artículo, coteja el título, los autores y el año.
+- Si la tabla y el texto del propio estudio se contradicen, señala los dos pasajes y comprueba si hay una corrección publicada.
+- Si no se localiza una referencia, registra las bases consultadas y déjala pendiente. Una búsqueda sin resultados no demuestra que la cita sea inventada.
+- Si solo se pudo leer el resumen, indica qué datos aún requieren el texto completo.
 
 ### Instalar las tres skills
 
@@ -45,10 +50,10 @@ Necesitas Git y Node.js 20 o posterior. Abre una sesión nueva en ese proyecto p
 
 Abrí la [tabla 2 del artículo de Knowler y colaboradores](https://pmc.ncbi.nlm.nih.gov/articles/PMC1370926/#T2) y busqué la columna que compara la intervención sobre el estilo de vida con el placebo.
 
-| Población | Reducción relativa de la incidencia | IC del 95 % |
-| --- | ---: | ---: |
-| Todos los participantes | 58 % | 48 a 66 % |
-| Participantes de 60 años o más | 71 % | 51 a 83 % |
+| Reducción relativa de la incidencia | Borrador | Artículo, tabla 2 (IC del 95 %) | Revisión |
+| --- | ---: | ---: | --- |
+| Todos los participantes | 71 % | 58 % (48 a 66 %) | **No coincide** |
+| Participantes de 60 años o más | 71 % | 71 % (51 a 83 %) | Coincide |
 
 Cambié el porcentaje del análisis global al **58 %**. Conservé el **71 %** en la fila de los participantes de 60 años o más. En el [informe con control de cambios](Informe-Monteluz.docx?raw=true) puedes aceptar o rechazar la corrección desde **Revisar** en Word.
 
@@ -56,7 +61,7 @@ La última palabra siempre la tiene el epidemiólogo o el salubrista.
 
 ## Demostración en 28 segundos
 
-<p align="center"><a href="demostracion.gif"><img src="demostracion.gif" width="440" alt="En Codex se adjunta un informe y se pide instalar las skills y revisar la cita. Se consulta la tabla del artículo y se corrige en Word el resultado global del 71 % al 58 %."></a></p>
+<p align="center"><a href="demostracion.gif"><img src="demostracion.gif" width="440" alt="Se pide a Codex revisar las cifras y referencias de un informe adjunto. Se consulta la tabla del artículo y se corrige en Word el resultado global del 71 % al 58 %."></a></p>
 
 El GIF recrea la conversación. Para repetir la comprobación técnica están disponibles el [párrafo del informe](informe.md), la [bibliografía](referencias.bib), los [identificadores del artículo](articulo.tsv), la [extracción de la tabla 2](tabla-2.csv) y la [solución en PDF](Ejercicio-Monteluz.pdf).
 
