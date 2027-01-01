@@ -6,7 +6,7 @@ Preparé un informe en Word sobre prevención de la diabetes tipo 2. La tarea es
 
 El Instituto de Salud Pública de Monteluz es ficticio. El ejercicio incluye un error intencional. El estudio y los datos son reales.
 
-**[Descargar el borrador en Word](informe.docx?raw=true)** · [Ver la demostración](#demostración-en-28-segundos) · [Descargar el ejercicio completo](Practica-Monteluz.zip?raw=true)
+**[Descargar el borrador en Word](informe.docx?raw=true)** · [Ver la demostración](#demostración-en-20-segundos) · [Descargar el ejercicio completo](Practica-Monteluz.zip?raw=true)
 
 ## Repite la prueba en Codex o Claude Code
 
@@ -59,7 +59,7 @@ Cambié el porcentaje del análisis global al **58 %**. Conservé el **71 %** en
 
 La última palabra siempre la tiene el epidemiólogo o el salubrista.
 
-## Demostración en 28 segundos
+## Demostración en 20 segundos
 
 <p align="center"><a href="demostracion.gif"><img src="demostracion.gif" width="440" alt="Se pide a Codex revisar las cifras y referencias de un informe adjunto. Se consulta la tabla del artículo y se corrige en Word el resultado global del 71 % al 58 %."></a></p>
 
