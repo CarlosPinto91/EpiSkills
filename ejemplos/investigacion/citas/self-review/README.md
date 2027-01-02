@@ -2,6 +2,8 @@
 
 # ¿Qué porcentaje corresponde al análisis global?
 
+En el informe de Monteluz usé [Self-Review](../../../../skills/self-review/), una skill de [Yoojin Nam](https://github.com/Yoojin-nam), para contrastar el porcentaje del borrador con la población que describe el estudio.
+
 [Instalar las tres skills](../#instalar-las-tres-skills) · [Abrir el borrador de Word](../informe.docx?raw=true)
 
 ### Repite la prueba

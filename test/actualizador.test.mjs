@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { plan, manage } from '../actualizador/cli.mjs';
+import { chatTarget, plan, manage } from '../actualizador/cli.mjs';
 import { timer } from '../actualizador/timer.mjs';
 import { parseSchedule, weekly } from '../actualizador/schedule.mjs';
 import { catalog, sync, REPO } from '../actualizador/sync.mjs';
@@ -54,6 +54,46 @@ function fixture(t) {
   });
   return { add, tree, schedule };
 }
+
+test('el comando corto reconoce la sesión de chat y evita elegir un destino ambiguo', () => {
+  assert.equal(chatTarget({CODEX_THREAD_ID:'hilo'}),'codex');
+  assert.equal(chatTarget({CODEX_SESSION_ID:'sesion'}),'codex');
+  assert.equal(chatTarget({CLAUDECODE:'1'}),'claude');
+  assert.equal(chatTarget({CLAUDE_CODE_SESSION_ID:'sesion'}),'claude');
+  assert.equal(chatTarget({CODEX_THREAD_ID:'hilo', CLAUDECODE:'1'}),undefined);
+  assert.equal(chatTarget({}),undefined);
+});
+
+test('el comando corto desde dos chats instala el catálogo y comparte una sola tarea', async t => {
+  const { job, file } = sandbox(t);
+  const { add } = fixture(t);
+  const calls = [];
+  const schedule = (j,enabled) => calls.push([j.schedule,enabled]);
+  const original = process.env;
+  const tty = Object.getOwnPropertyDescriptor(process.stdin,'isTTY');
+  t.after(() => {
+    process.env = original;
+    if (tty) Object.defineProperty(process.stdin,'isTTY',tty);
+    else delete process.stdin.isTTY;
+  });
+  Object.defineProperty(process.stdin,'isTTY',{value:false,configurable:true});
+  process.env = {};
+  add('tasas','ejemplo');
+  await assert.rejects(manage(job,'activar',undefined,schedule),/Elige/);
+  assert.ok(!fs.existsSync(job.folder));
+  process.env = { CLAUDECODE:'1' };
+  await manage(job,'activar',undefined,schedule);
+  assert.ok(fs.existsSync(file('.claude','tasas')));
+  assert.ok(!fs.existsSync(file('.agents','tasas')));
+  process.env = { CODEX_THREAD_ID:'hilo' };
+  await manage(job,'activar',undefined,schedule);
+  const config = () => JSON.parse(fs.readFileSync(path.join(job.folder,'config.json'),'utf8'));
+  assert.deepEqual(config().agents,['codex','claude']);
+  assert.ok(fs.existsSync(file('.agents','tasas')));
+  await manage(job,'activar','claude',schedule);
+  assert.deepEqual(config().agents,['claude']);
+  assert.deepEqual(calls,[['Thu 11:00',true]]);
+});
 
 test('dos agentes, una tarea, publicaciones nuevas, cambios locales y baja sin borrar', async t => {
   const { job, file } = sandbox(t);

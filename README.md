@@ -2,17 +2,17 @@
 
 En **EpiSkills** comparto las skills/habilidades de IA que he probado en epidemiología, salud pública y bioestadística. Cada una incluye un ejemplo con los archivos y la instrucción que usé para que puedas repetir la prueba.
 
-## Instalar en Codex y Claude Code
+## Instalar en Codex o Claude Code
 
-Abre Claude Code o Codex en la carpeta de tu proyecto. Pega el siguiente comando en el chat y pídele que lo ejecute.
+Abre Codex o Claude Code en la carpeta de tu proyecto. Pega este comando en el chat y pídele que lo ejecute.
 
 ~~~bash
-npx CarlosPinto91/EpiSkills ambos
+npx CarlosPinto91/EpiSkills
 ~~~
 
-El comando instala todas las skills para ambas aplicaciones y programa las **actualizaciones automáticas**. Las novedades se descargan **[cada jueves a las 11:00 a. m.](horario.json)** (hora local).
+EpiSkills instala todo el catálogo y activa las **actualizaciones automáticas**. Las novedades se descargan **[cada jueves a las 11:00 a. m.](horario.json)** (hora local).
 
-Necesitas Node.js 20 o posterior y Git. Abre una sesión nueva en el proyecto para usar las skills.
+Si aparece un menú, elige dónde instalar las skills. Luego abre una sesión nueva en el proyecto. Necesitas Node.js 20 o posterior y Git.
 
 <!-- episkills:inicio -->
 
@@ -42,7 +42,7 @@ Necesitas Node.js 20 o posterior y Git. Abre una sesión nueva en el proyecto pa
   <tr>
     <td width="296" valign="middle"><a href="ejemplos/investigacion/citas/"><img src="recursos/automaticos/verify-refs.png" width="48" height="48" alt="Verificación de citas y datos" align="center"></a> &nbsp; <strong><a href="ejemplos/investigacion/citas/">Verificación de citas y datos</a></strong></td>
     <td width="420" valign="middle">Verifican las referencias bibliográficas, buscan el texto completo de los estudios y ayudan a contrastar las cifras y afirmaciones del documento con los resultados originales.</td>
-    <td width="150" valign="middle" nowrap><a href="ejemplos/investigacion/citas/">Probar</a>&nbsp;|&nbsp;<a href="ejemplos/investigacion/#citas">Ver skills</a></td>
+    <td width="150" valign="middle" nowrap><a href="ejemplos/investigacion/citas/#ejemplo">Probar</a>&nbsp;|&nbsp;<a href="ejemplos/investigacion/#citas">Ver skills</a></td>
   </tr>
 </table>
 
@@ -63,4 +63,5 @@ Necesitas Node.js 20 o posterior y Git. Abre una sesión nueva en el proyecto pa
 
 <!-- episkills:fin -->
 
-<p align="center"><a href="https://github.com/CarlosPinto91">Carlos Andrés Pinto Díaz</a> &nbsp;·&nbsp; <a href="actualizador/">Gestionar las actualizaciones</a> &nbsp;·&nbsp; <a href="CONTRIBUTING.md">Cómo añadir una skill</a></p>
+<p align="center"><strong>Autor</strong> · <a href="https://github.com/CarlosPinto91">Carlos Andrés Pinto Díaz</a> &nbsp;·&nbsp; <strong>Colaborador</strong> · <a href="https://github.com/codex">Codex</a><br>
+<a href="actualizador/">Gestionar las actualizaciones</a> &nbsp;·&nbsp; <a href="CONTRIBUTING.md">Cómo añadir una skill</a></p>

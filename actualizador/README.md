@@ -10,13 +10,15 @@ Una sola descarga por skill sirve para los dos destinos del proyecto. Codex lee 
 
 ## Activar la suscripción
 
-Abre una terminal en la carpeta del proyecto donde quieres recibir las skills. Necesitas [Node.js 20 o posterior](https://nodejs.org/es/download), [Git](https://git-scm.com/downloads) y conexión a GitHub.
+Abre Codex o Claude Code en la carpeta de tu proyecto y pídele que ejecute este comando. También puedes ejecutarlo en una terminal. Necesitas [Node.js 20 o posterior](https://nodejs.org/es/download), [Git](https://git-scm.com/downloads) y conexión a GitHub.
 
 ```bash
 npx CarlosPinto91/EpiSkills
 ```
 
-Si npm pide confirmación, acepta la instalación del paquete. Elige **1** para Codex, **2** para Claude Code o **3** para ambos. Pulsa Enter sin elegir para cancelar. También puedes añadir `codex`, `claude` o `ambos` al final del comando para saltarte el menú.
+Desde el chat, si no hay un menú interactivo, EpiSkills identifica la aplicación por la sesión de Codex o Claude Code e instala las skills allí. Si después ejecutas el mismo comando desde la otra aplicación, las dos compartirán una sola tarea de actualización.
+
+En la terminal, elige **1** para Codex, **2** para Claude Code o **3** para las dos aplicaciones. Pulsa Enter sin elegir para cancelar. Si no se puede identificar el chat, abre una terminal para elegir. También puedes especificar el destino con `codex`, `claude` o `ambos` al final del comando.
 
 El comando instala todas las skills y programa una revisión según el [horario semanal de EpiSkills](../horario.json), en la hora local de tu equipo. Actívalo una vez por proyecto y por equipo. Si cambias de herramienta, se conservan las copias de la anterior.
 

@@ -34,7 +34,7 @@ Para reunir varias skills en una subcategoría, sigue el [ejemplo de verificaci�
 
 Dentro de esa carpeta, crea una carpeta por skill con su ejemplo y su `ficha.json`. El campo opcional `paso` acepta enteros positivos y ordena las skills según la secuencia de trabajo. Las que no tengan número se muestran después, por nombre. Cada skill mantiene una sola copia en `skills/<nombre>/`.
 
-En `descripcion` explica qué hacen las skills en conjunto. Este texto aparece en la columna **¿Para qué sirve?** de la portada. El caso práctico va en el README del ejercicio, al que se llega con **Probar**. **Ver skills** lleva a la tabla de la subcategoría.
+En `descripcion` explica qué hacen las skills en conjunto. Este texto aparece en la columna **¿Para qué sirve?** de la portada. El nombre abre la ficha del grupo. Coloca `<a name="ejemplo"></a>` justo antes del título del caso práctico para que **Probar** lleve al ejemplo. **Ver skills** lleva a la tabla de la subcategoría.
 
 ## 2. Publica los archivos en `main`
 
@@ -43,9 +43,49 @@ Usa el mismo identificador en las dos rutas y en el campo `name` de `SKILL.md`. 
 | Archivo | Qué incluir |
 | --- | --- |
 | [`skills/roast-my-chart/SKILL.md`](skills/roast-my-chart/SKILL.md) | La skill con `name` y `description`. Conserva los archivos de apoyo y las licencias en la misma carpeta. |
+| [`skills/roast-my-chart/README.md`](skills/roast-my-chart/) | La ficha en español, con la autoría original en el primer párrafo y un enlace al ejemplo de EpiSkills. |
 | [`ejemplos/visualizacion-de-datos/roast-my-chart/README.md`](ejemplos/visualizacion-de-datos/roast-my-chart/README.md) | La prueba reproducible con título, instrucción y enlaces a los archivos de entrada y salida. |
 
-En el [README de la skill](skills/roast-my-chart/) puedes indicar el nombre visible en el título, la autoría y la versión probada. Para Claude en la web, prepara también el ZIP en `descargas/<nombre>.zip` y regénéralo cuando cambie la skill. Si una licencia impide redistribuirla, enlaza la fuente y publica tu propia prueba.
+Para Claude en la web, prepara también el ZIP en `descargas/<nombre>.zip` y regénéralo cuando cambie la skill. Si una licencia impide redistribuirla, enlaza la fuente y publica tu propia prueba.
+
+### Plantilla de la ficha
+
+Usa este orden al crear o editar cualquier ficha individual o de grupo. Sigue los modelos de [Roast My Chart](skills/roast-my-chart/), [Academic Course Creator](skills/academic-course-creator/) y [Verificación de citas y datos](ejemplos/investigacion/citas/). La primera pantalla debe permitir identificar quién creó la herramienta, qué hace y dónde probarla.
+
+Comprueba la autoría en los créditos, en `CITATION.cff` o en la documentación de la versión probada. Si solo consta una organización, enlaza esa organización. Distingue la autoría de la herramienta, la titularidad de la licencia y la preparación del ejemplo.
+
+````markdown
+[EpiSkills](../../) / [Categoría](../../ejemplos/categoria/)
+
+# Nombre de la skill
+
+Una skill de [Nombre o equipo](enlace-a-la-fuente) para [tarea concreta]. [Qué recibe y qué permite comprobar o producir].
+
+**[Probarla con el ejemplo de …](../../ejemplos/categoria/skill/)** · [Leer las instrucciones originales](SKILL.md)
+
+## [Qué puedes hacer o cómo interpretar el resultado]
+
+| Pregunta | Qué puedes comprobar |
+| --- | --- |
+| [Una duda concreta] | [Acción, resultado verificable o enlace al ejemplo] |
+
+[Qué preparaste para EpiSkills, qué probaste y qué quedó pendiente].
+
+## Instalación
+
+[Requisitos y comando probado en la carpeta del proyecto].
+
+~~~bash
+npx CarlosPinto91/EpiSkills instalar identificador
+~~~
+
+## Autoría y licencia
+
+- [**Nombre o equipo original**](enlace-a-la-version) · [Versión y licencia](LICENSE.txt).
+- **Autor del ejemplo** · [Qué preparó para EpiSkills](enlace-al-ejemplo).
+````
+
+Adapta el singular y los enlaces al número de skills y al nivel de la carpeta. En una ficha de grupo, enlaza las instrucciones originales de cada skill en la tabla. Después incluye el [ejemplo reproducible](#4-documenta-la-prueba) con la instrucción, el resultado, la fuente y la demostración. Mantén los créditos al final.
 
 ## 3. Revisa el catálogo automático
 

@@ -1,16 +1,32 @@
-[EpiSkills](../../../) / [Investigación clínica y epidemiológica](../) / Verificación de citas y datos
+[EpiSkills](../../../) / [Investigación clínica y epidemiológica](../)
 
-# ¿Las cifras del informe coinciden con las del artículo original?
+# Verificación de citas y datos
 
-Preparé un informe en Word sobre prevención de la diabetes tipo 2. La tarea es verificar las referencias y contrastar las cifras con los resultados originales. ¿Qué datos conservarías y cuáles revisarías antes de aprobar el documento?
+Tres skills de [Yoojin Nam](https://github.com/Yoojin-nam) para comprobar las referencias de un documento, buscar los artículos completos y contrastar las cifras con los resultados publicados. Nam, del [Departamento de Radiología del Asan Medical Center de Seúl](https://github.com/Aperivue/medsci-skills/blob/912ef1f02f6f9e14f83f79f5502785d02df78b1c/CITATION.cff), creó [MedSci Skills](https://github.com/Aperivue/medsci-skills), una colección de herramientas para investigación clínica.
 
-El Instituto de Salud Pública de Monteluz es ficticio. El ejercicio incluye un error intencional. El estudio y los datos son reales.
+**[Probarlas con el informe de Monteluz](#ejemplo)** · [Ver la demostración](#demostración-en-20-segundos) · [Leer las instrucciones originales](#qué-revisa-cada-skill)
 
-**[Descargar el borrador en Word](informe.docx?raw=true)** · [Ver la demostración](#demostración-en-20-segundos) · [Descargar el ejercicio completo](Practica-Monteluz.zip?raw=true)
+## Qué revisa cada skill
 
-## Repite la prueba en Codex o Claude Code
+| Skill | Qué puedes comprobar | Instrucciones originales |
+| --- | --- | --- |
+| [Verify Refs](../../../skills/verify-refs/) | ¿El DOI, el título y los autores corresponden al mismo artículo? Claim Fidelity vincula las afirmaciones que identifica con sus fuentes y señala qué queda por revisar. | [verify-refs](../../../skills/verify-refs/SKILL.md) |
+| [Full-Text Retrieval](../../../skills/fulltext-retrieval/) | ¿Hay una copia de acceso abierto que permita consultar las tablas? La skill registra qué artículos quedan pendientes. | [fulltext-retrieval](../../../skills/fulltext-retrieval/SKILL.md) |
+| [Self-Review](../../../skills/self-review/) | ¿La cifra del borrador corresponde a la misma población, intervención y comparación que describe el artículo? | [self-review](../../../skills/self-review/SKILL.md) |
 
-Abre una carpeta de proyecto y adjunta `informe.docx` al chat. Si trabajas en la terminal, guarda el documento en esa carpeta e indica su nombre. Esta es la instrucción que aparece en el GIF.
+<a name="ejemplo"></a>
+
+## El informe de Monteluz
+
+¿Puede estar bien la referencia y mal el porcentaje? Para probarlo, preparé un informe en Word sobre prevención de la diabetes tipo 2. Introduje un error en el párrafo de resultados para ver hasta dónde llegaba la revisión automática.
+
+El Instituto de Salud Pública de Monteluz es ficticio. Los datos proceden del [Diabetes Prevention Program](https://pubmed.ncbi.nlm.nih.gov/11832527/).
+
+**[Descargar el borrador en Word](informe.docx?raw=true)** · [Descargar el ejercicio completo](Practica-Monteluz.zip?raw=true)
+
+### Repite la prueba en Codex o Claude Code
+
+Adjunta `informe.docx` al chat y pega la instrucción que usé en la demostración. Si trabajas en la terminal, guarda el archivo en la carpeta del proyecto.
 
 ~~~text
 Instala verify-refs, fulltext-retrieval y self-review desde
@@ -19,36 +35,13 @@ https://github.com/CarlosPinto91/EpiSkills/tree/main/ejemplos/investigacion/cita
 Revisa las cifras y las referencias del informe adjunto. Muéstrame qué no coincide con las fuentes originales y qué queda por verificar.
 ~~~
 
-Pide una tabla con cada frase del informe, su referencia, el dato publicado y la página o fila donde se puede comprobar. Para cada discrepancia, revisa la evidencia antes de cambiar el documento.
+Pide que te muestre cada discrepancia junto con la página o fila de la fuente. Si el DOI lleva a otro artículo, revisa el título, los autores y el año. Si el texto y la tabla del estudio se contradicen, comprueba si hay una corrección publicada. Cuando falte una referencia, pregunta dónde la buscó antes de descartarla.
 
-- Si el DOI lleva a otro artículo, coteja el título, los autores y el año.
-- Si la tabla y el texto del propio estudio se contradicen, señala los dos pasajes y comprueba si hay una corrección publicada.
-- Si no se localiza una referencia, registra las bases consultadas y déjala pendiente. Una búsqueda sin resultados no demuestra que la cita sea inventada.
-- Si solo se pudo leer el resumen, indica qué datos aún requieren el texto completo.
+### Comprueba el resultado
 
-### Instalar las tres skills
+**verify-refs confirmó la referencia. Claim Fidelity dejó el 71 % pendiente de revisión.** El estado `not_assessed` indica que la comprobación automática vinculó la frase con el artículo y dejó sin evaluar el porcentaje.
 
-Si prefieres instalar las skills antes de abrir el chat, ejecuta este comando en la carpeta del proyecto. Funciona para Codex y Claude Code.
-
-~~~bash
-npx CarlosPinto91/EpiSkills instalar citas
-~~~
-
-Necesitas Git y Node.js 20 o posterior. Abre una sesión nueva en ese proyecto para que el asistente detecte las skills. Los scripts del ejercicio usan Python 3.10 o posterior. La instalación se limita al proyecto y no programa actualizaciones.
-
-## Cómo revisé el informe
-
-| Skill | Qué hice en este ejercicio |
-| --- | --- |
-| [verify-refs](verify-refs/) | Cotejé el DOI, el título y los autores con el registro de PubMed. |
-| [fulltext-retrieval](fulltext-retrieval/) | Comprobé que el texto disponible en PubMed Central correspondiera al artículo citado. |
-| [self-review](self-review/) | Comparé el porcentaje del borrador con los resultados de la tabla 2 por grupo de edad. |
-
-## Qué ocurrió
-
-**verify-refs confirmó la referencia. Claim Fidelity dejó el 71 % pendiente de revisión.** Claim Fidelity forma parte de `verify-refs`. Asoció la frase con la fuente y registró `not_assessed`. La comprobación automática no determinó si la cifra correspondía a la población del informe.
-
-Abrí la [tabla 2 del artículo de Knowler y colaboradores](https://pmc.ncbi.nlm.nih.gov/articles/PMC1370926/#T2) y busqué la columna que compara la intervención sobre el estilo de vida con el placebo.
+Abrí la [tabla 2 de Knowler y colaboradores (2002)](https://pmc.ncbi.nlm.nih.gov/articles/PMC1370926/#T2). En la columna que compara la intervención sobre el estilo de vida con el placebo busqué primero el resultado global y luego el del grupo de mayor edad.
 
 | Reducción relativa de la incidencia | Borrador | Artículo, tabla 2 (IC del 95 %) | Revisión |
 | --- | ---: | ---: | --- |
@@ -59,13 +52,30 @@ Cambié el porcentaje del análisis global al **58 %**. Conservé el **71 %** en
 
 La decisión la toma el epidemiólogo.
 
-## Demostración en 20 segundos
+[Ver cómo comprobé la referencia](verify-refs/) · [Localizar el artículo](fulltext-retrieval/) · [Revisar las cifras](self-review/)
+
+### Demostración en 20 segundos
 
 <p align="center"><a href="demostracion.gif"><img src="demostracion.gif" width="440" alt="Se pide a Codex revisar las cifras y referencias de un informe adjunto. Se consulta la tabla del artículo y se corrige en Word el resultado global del 71 % al 58 %."></a></p>
 
-El GIF recrea la conversación. Para repetir la comprobación técnica están disponibles el [párrafo del informe](informe.md), la [bibliografía](referencias.bib), los [identificadores del artículo](articulo.tsv), la [extracción de la tabla 2](tabla-2.csv) y la [solución en PDF](Ejercicio-Monteluz.pdf).
+[Abrir el GIF](demostracion.gif) · [Consultar la tabla por edad](tabla-2.csv) · [Ver la solución en PDF](Ejercicio-Monteluz.pdf)
 
-La [guía de Citely](https://citely.ai/posts/how-to-check-if-an-ai-generated-citation-is-real-2026-guide) orientó la verificación bibliográfica. Las tres skills proceden de [MedSci Skills, de Aperivue](https://github.com/Aperivue/medsci-skills/tree/912ef1f02f6f9e14f83f79f5502785d02df78b1c). Cada carpeta incluye la licencia MIT.
+El GIF recrea la prueba. Para repetirla también tienes el [párrafo del informe](informe.md), la [bibliografía](referencias.bib) y los [identificadores del artículo](articulo.tsv).
 
-**Autor del ejercicio** · [Carlos Andrés Pinto Díaz](https://github.com/CarlosPinto91)<br>
-**Colaboración** · [Codex](https://github.com/codex) en el cotejo de las cifras y la preparación de la demostración.
+<a name="instalar-las-tres-skills"></a>
+
+## Instalación
+
+Para instalar las tres skills juntas, abre la carpeta del proyecto en Codex o Claude Code y pídele que ejecute este comando. Necesitas Git y Node.js 20 o posterior.
+
+~~~bash
+npx CarlosPinto91/EpiSkills instalar citas
+~~~
+
+Abre una sesión nueva en el proyecto. Los scripts del ejercicio requieren Python 3.10 o posterior. Esta instalación puntual prepara las dos aplicaciones y conserva tus cambios locales sin activar actualizaciones automáticas.
+
+## Autoría y licencia
+
+- [**Yoojin Nam**](https://github.com/Aperivue/medsci-skills/blob/912ef1f02f6f9e14f83f79f5502785d02df78b1c/CONTRIBUTORS.md#maintainer) creó y mantiene [MedSci Skills](https://github.com/Aperivue/medsci-skills/tree/912ef1f02f6f9e14f83f79f5502785d02df78b1c). Las tres skills proceden de la [versión 7.0.0](https://github.com/Aperivue/medsci-skills/blob/912ef1f02f6f9e14f83f79f5502785d02df78b1c/CITATION.cff), con [licencia MIT de Aperivue](../../../skills/verify-refs/LICENSE.txt).
+- [**Carlos Andrés Pinto Díaz**](https://github.com/CarlosPinto91) preparó el informe de Monteluz y la demostración en español para EpiSkills. La [guía de Citely](https://citely.ai/posts/how-to-check-if-an-ai-generated-citation-is-real-2026-guide) orientó la revisión de las referencias.
+- [**Codex**](https://github.com/codex) colaboró en el cotejo de las cifras y en la preparación de la demostración.

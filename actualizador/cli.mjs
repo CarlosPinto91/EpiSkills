@@ -24,6 +24,13 @@ export function plan(project, home = os.homedir()) {
     uid: process.getuid?.(), xdg: process.env.XDG_CONFIG_HOME };
 }
 
+export function chatTarget(env) {
+  const codex = Boolean(env.CODEX_THREAD_ID || env.CODEX_SESSION_ID);
+  const claude = env.CLAUDECODE === '1' || Boolean(env.CLAUDE_CODE_SESSION_ID);
+  if (codex === claude) return undefined;
+  return codex ? 'codex' : 'claude';
+}
+
 async function select(value) {
   if (!value && process.stdin.isTTY) {
     const io = createInterface({ input: process.stdin, output: process.stdout });
@@ -82,12 +89,13 @@ export async function manage(job, action, target, schedule = timer, source = cat
   const { folder, project, label } = job;
   const configFile = path.join(folder, 'config.json');
   const last = path.join(folder, 'ultima.json');
+  const fromChat = action === 'activar' && target === undefined && !process.stdin.isTTY;
   if (action === 'activar' || action === 'instalar') {
     if (project === path.parse(project).root || project === fs.realpathSync(job.home)) {
       throw Error('Ejecuta el comando en una carpeta de proyecto.');
     }
     if (action === 'activar') {
-      target = await select(target);
+      target = await select(fromChat ? chatTarget(process.env) : target);
       if (!target) return;
     } else if (target !== undefined && !/^[a-z0-9][a-z0-9-]{0,63}$/.test(target)) {
       throw Error(usage);
@@ -140,6 +148,10 @@ export async function manage(job, action, target, schedule = timer, source = cat
     let config = prev;
     let remote;
     if (action === 'activar') {
+      // Running the short command from a second chat must keep the first subscription.
+      if (fromChat && prev?.enabled) {
+        target = [...agents.keys()].filter(agent => target.includes(agent) || prev.agents.includes(agent));
+      }
       const migrate = prev?.enabled && !prev.followSchedule;
       const register = !prev?.enabled || migrate;
       if (!register && prev.node !== job.node) throw Error('Cambió Node.js. Desactiva y vuelve a activar.');

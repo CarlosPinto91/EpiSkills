@@ -8,7 +8,7 @@
 
 ### <a href="citas/">Verificación de citas y datos</a>
 
-<p>Verifican las referencias bibliográficas, buscan el texto completo de los estudios y ayudan a contrastar las cifras y afirmaciones del documento con los resultados originales. <a href="citas/"><strong>Probar el ejercicio</strong></a></p>
+<p>Verifican las referencias bibliográficas, buscan el texto completo de los estudios y ayudan a contrastar las cifras y afirmaciones del documento con los resultados originales. <a href="citas/#ejemplo"><strong>Probar el ejercicio</strong></a></p>
 
 <table width="100%">
   <tr>

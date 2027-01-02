@@ -3,7 +3,40 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { generate } from './catalogo-readme.mjs';
+
+test('las fichas del catálogo presentan autoría, uso, ejemplo, instalación y licencia en el orden de la plantilla', () => {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const dirs = dir => fs.readdirSync(dir, { withFileTypes:true })
+    .filter(entry => entry.isDirectory()).map(entry => path.join(dir,entry.name));
+  function check(dir, group = false) {
+    const name = path.relative(root,dir);
+    const page = fs.readFileSync(path.join(dir,'README.md'),'utf8').replaceAll('\r','');
+    const intro = page.split(/^## /m)[0];
+    const first = intro.split(/^# .+\n\n/m)[1]?.split('\n\n')[0] || '';
+    assert.match(first, /\[[^\]]+\]\(https?:\/\//, name + ' debe enlazar la autoría en el primer párrafo');
+    assert.match(intro, /\*\*\[Probar[^\]]*\]\([^)]+\)\*\*/, name + ' debe enlazar su ejemplo');
+    assert.match(intro, /\[Leer las instrucciones originales\]\([^)]+\)/, name);
+    const table = page.search(/^\| .+ \|$/m);
+    const install = page.indexOf('\n## Instalación\n');
+    const credits = page.search(/^## Autoría y licencias?$/m);
+    assert.ok(table >= intro.length && install > table && credits > install, name + ' debe seguir la plantilla de CONTRIBUTING.md');
+    if (group) {
+      const example = page.indexOf('<a name="ejemplo"></a>');
+      assert.ok(example > table && example < install && intro.includes('](#ejemplo)'), name + ' debe enlazar su prueba después de la tabla');
+    }
+  }
+  for (const dir of dirs(path.join(root,'skills'))) {
+    if (fs.existsSync(path.join(dir,'SKILL.md'))) check(dir);
+  }
+  for (const category of dirs(path.join(root,'ejemplos'))) {
+    for (const dir of dirs(category)) {
+      const card = path.join(dir,'ficha.json');
+      if (fs.existsSync(card) && JSON.parse(fs.readFileSync(card,'utf8')).tipo === 'subcategoria') check(dir,true);
+    }
+  }
+});
 
 function repo(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'episkills-catalogo-'));
@@ -83,6 +116,12 @@ test('muestra una fila para la subcategoría y conserva el orden y las rutas de 
   assert.ok(index.includes('href="../../skills/buscar/SKILL.md">Código'));
   assert.ok(index.includes('src="../../recursos/comparar.png"'));
   assert.equal(read(base + 'README.md'), '# Mi ejercicio\n');
+  assert.equal(build(), 0);
+  write(base + 'README.md', '# Mi ficha\n\n<a name="ejemplo"></a>\n\n## Prueba\n');
+  build();
+  assert.ok(read().includes('<strong><a href="ejemplos/investigacion/citas/">Citas &amp; datos</a>'));
+  assert.ok(read().includes('href="ejemplos/investigacion/citas/#ejemplo">Probar'));
+  assert.ok(read('ejemplos/investigacion/README.md').includes('href="citas/#ejemplo"><strong>Probar el ejercicio'));
   assert.equal(build(), 0);
   for (const id of ['verificar','buscar','comparar']) fs.unlinkSync(file('skills/' + id + '/SKILL.md'));
   build();

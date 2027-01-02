@@ -2,6 +2,8 @@
 
 # ¿La referencia respalda el porcentaje del informe?
 
+Para comprobar la bibliografía de Monteluz usé [Verify Refs](../../../../skills/verify-refs/), una skill de [Yoojin Nam](https://github.com/Yoojin-nam). Quería saber qué podía confirmar sobre la referencia y qué quedaba por revisar en el artículo.
+
 [Instalar las tres skills](../#instalar-las-tres-skills) · [Descargar el ejercicio](../Practica-Monteluz.zip?raw=true)
 
 ### Repite la prueba

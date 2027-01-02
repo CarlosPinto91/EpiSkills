@@ -2,6 +2,8 @@
 
 # Localizar la tabla original del estudio
 
+Con [Full-Text Retrieval](../../../../skills/fulltext-retrieval/), una skill de [Yoojin Nam](https://github.com/Yoojin-nam), comprobé los datos del artículo que cita el informe de Monteluz. Para revisar los resultados por edad necesitaba ver la tabla completa.
+
 [Instalar las tres skills](../#instalar-las-tres-skills) · [Descargar los identificadores](../articulo.tsv)
 
 ### Repite la prueba
