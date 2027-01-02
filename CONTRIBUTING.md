@@ -4,6 +4,16 @@
 
 En EpiSkills cada entrada parte de una prueba que otra persona puede repetir. Usa como modelo [Roast My Chart](skills/roast-my-chart/) y su [ejemplo de reingreso a 30 días](ejemplos/visualizacion-de-datos/roast-my-chart/).
 
+### Autoría y colaboración
+
+Quien prepara el cambio conserva la autoría principal del commit. Si [Codex](https://github.com/codex) participó en su elaboración, incluye este crédito al final del mensaje, después de una línea en blanco.
+
+~~~text
+Co-authored-by: Codex <267193182+codex@users.noreply.github.com>
+~~~
+
+Las actualizaciones automáticas del catálogo y del horario conservan la autoría de GitHub Actions.
+
 ## 1. Elige la categoría
 
 La carpeta del ejemplo determina en qué tabla aparece la skill. Por ejemplo, la prueba de Roast My Chart está en [`ejemplos/visualizacion-de-datos/roast-my-chart/`](ejemplos/visualizacion-de-datos/roast-my-chart/). Si es la primera skill de una categoría, GitHub crea la tabla y el índice de ejemplos al publicarla.

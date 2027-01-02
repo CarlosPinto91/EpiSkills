@@ -65,4 +65,7 @@ La decisión la toma el epidemiólogo.
 
 El GIF recrea la conversación. Para repetir la comprobación técnica están disponibles el [párrafo del informe](informe.md), la [bibliografía](referencias.bib), los [identificadores del artículo](articulo.tsv), la [extracción de la tabla 2](tabla-2.csv) y la [solución en PDF](Ejercicio-Monteluz.pdf).
 
-La [guía de Citely](https://citely.ai/posts/how-to-check-if-an-ai-generated-citation-is-real-2026-guide) orientó la verificación bibliográfica. Las tres skills proceden de [MedSci Skills, de Aperivue](https://github.com/Aperivue/medsci-skills/tree/912ef1f02f6f9e14f83f79f5502785d02df78b1c). Cada carpeta incluye la licencia MIT. Carlos Andrés Pinto Díaz preparó el ejercicio de Monteluz para EpiSkills.
+La [guía de Citely](https://citely.ai/posts/how-to-check-if-an-ai-generated-citation-is-real-2026-guide) orientó la verificación bibliográfica. Las tres skills proceden de [MedSci Skills, de Aperivue](https://github.com/Aperivue/medsci-skills/tree/912ef1f02f6f9e14f83f79f5502785d02df78b1c). Cada carpeta incluye la licencia MIT.
+
+**Autor del ejercicio** · [Carlos Andrés Pinto Díaz](https://github.com/CarlosPinto91)<br>
+**Colaboración** · [Codex](https://github.com/codex) en el cotejo de las cifras y la preparación de la demostración.
