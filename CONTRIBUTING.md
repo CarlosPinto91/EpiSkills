@@ -89,7 +89,9 @@ Adapta el singular y los enlaces al número de skills y al nivel de la carpeta. 
 
 ## 3. Revisa el catálogo automático
 
-[GitHub Actions](https://github.com/CarlosPinto91/EpiSkills/actions/workflows/horario-readme.yml) ordena las skills por nombre, agrupa las filas por categoría y actualiza el [catálogo principal](README.md) y el [índice de ejemplos](ejemplos/visualizacion-de-datos/). El ícono y el nombre abren la carpeta de la skill. **Probar** abre el ejemplo y **Código** abre `SKILL.md`.
+[GitHub Actions](https://github.com/CarlosPinto91/EpiSkills/actions/workflows/horario-readme.yml) agrupa las filas por categoría y actualiza el [catálogo principal](README.md) y el [índice de ejemplos](ejemplos/visualizacion-de-datos/). El ícono y el nombre abren la carpeta de la skill. **Probar** abre el ejemplo y **Código** abre `SKILL.md`.
+
+Las tablas de categorías y subcategorías ordenan las skills por nombre. Si necesitas fijar el orden, añade `paso` en cada `ficha.json` correspondiente. Los pasos numerados aparecen primero. El resto de las filas y los empates se ordenan alfabéticamente.
 
 Si subes los archivos por separado, la fila aparecerá cuando estén la skill y el ejemplo. Usa una sola categoría por skill. Al mover el ejemplo a otra categoría, la fila también se mueve. Los cambios manuales entre los marcadores `episkills:inicio` y `episkills:fin` se reemplazan en la próxima generación.
 

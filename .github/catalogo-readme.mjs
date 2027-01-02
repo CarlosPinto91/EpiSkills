@@ -85,6 +85,10 @@ function byName(a, b) {
   return collator.compare(a.name, b.name) || a.id.localeCompare(b.id);
 }
 
+function byStep(a, b) {
+  return a.step - b.step || byName(a, b);
+}
+
 export function generate(root) {
   const at = (...parts) => path.join(root, ...parts);
   const groups = new Map();
@@ -166,7 +170,7 @@ export function generate(root) {
     const examples = [];
     if (active.length) {
       for (const sub of active) {
-        sub.rows.sort((a,b) => a.step - b.step || byName(a,b));
+        sub.rows.sort(byStep);
         sub.icon = sub.rows[0].icon;
         sub.description ??= sub.rows.map(row => row.description).join(' ');
         const link = sub.id + '/';
@@ -177,7 +181,7 @@ export function generate(root) {
       main.push(table(active, { grouped: true }));
     }
     if (rows.length) {
-      rows.sort(byName);
+      rows.sort(byStep);
       main.push(table(rows));
       if (active.length) examples.push('### Otras skills');
       examples.push(table(rows, { examples: true }));

@@ -1,4 +1,5 @@
 {
+  "paso": 1,
   "descripcion": "Detecta errores en gráficos y propone correcciones.",
   "ejemplo": "Reingreso a 30 días con datos simulados de dos grupos."
 }

@@ -86,6 +86,19 @@ test('agrupa por categoría, ordena, conserva los demás bloques y genera enlace
   assert.equal(build(), 0);
 });
 
+test('la portada y el índice de una categoría respetan los pasos y luego el orden alfabético', t => {
+  const { read, write, skill, build } = repo(t);
+  for (const id of ['alfa', 'beta', 'gamma', 'delta']) skill(id, 'area');
+  write('ejemplos/area/gamma/ficha.json', '{"paso":1}');
+  write('ejemplos/area/beta/ficha.json', '{"paso":2}');
+  build();
+  for (const page of [read(), read('ejemplos/area/README.md')]) {
+    const names = [...page.matchAll(/<strong><a [^>]+>([^<]+)<\/a><\/strong>/g)].map(m => m[1]);
+    assert.deepEqual(names, ['GAMMA', 'BETA', 'ALFA', 'DELTA']);
+  }
+  assert.equal(build(), 0);
+});
+
 test('muestra una fila para la subcategoría y conserva el orden y las rutas de cada paso', t => {
   const { read, write, skill, file, build } = repo(t);
   const base = 'ejemplos/investigacion/citas/';

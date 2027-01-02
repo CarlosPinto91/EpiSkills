@@ -1,0 +1,47 @@
+1
+00:00:00,955 --> 00:00:02,234
+En el dengue grave,
+
+2
+00:00:02,274 --> 00:00:04,843
+la proteína NS1 puede favorecer
+
+3
+00:00:04,883 --> 00:00:06,657
+la fuga de plasma.
+
+4
+00:00:06,990 --> 00:00:08,887
+Mayuri Sharma y Dustin Glasner
+
+5
+00:00:08,927 --> 00:00:10,261
+estudiaron los anticuerpos
+
+6
+00:00:10,301 --> 00:00:13,517
+que induce la vacuna TAK-003.
+
+7
+00:00:13,858 --> 00:00:15,439
+¿Podrían proteger los vasos
+
+8
+00:00:15,479 --> 00:00:17,857
+al unirse a NS1?
+
+9
+00:00:18,199 --> 00:00:20,618
+En cultivo, el suero de los vacunados
+
+10
+00:00:20,658 --> 00:00:23,448
+limitó el aumento de permeabilidad.
+
+11
+00:00:23,790 --> 00:00:26,250
+En pacientes, una menor fuga de plasma
+
+12
+00:00:26,290 --> 00:00:29,000
+podría reducir el riesgo de choque.
