@@ -67,5 +67,3 @@ Si aparece un menú, elige dónde instalar las skills. Luego abre una sesión nu
 </table>
 
 <!-- episkills:fin -->
-
-<p align="center"><a href="https://github.com/CarlosPinto91">Carlos Andrés Pinto Díaz</a></p>
