@@ -13,6 +13,18 @@ const headings = new Map([
   ['bioestadistica', 'Bioestadística'], ['visualizacion-de-datos', 'Visualización de datos']
 ]);
 
+const sectionIcons = new Map([
+  ['bioestadistica', '📊'], ['investigacion', '🔬'], ['visualizacion-de-datos', '📈'],
+  ['epidemiologia', '🔎'], ['salud-publica', '🏥']
+]);
+
+function coverHeading(category, title) {
+  // Preserve links to the original headings when adding the icon.
+  const anchor = title.trim().toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, '').replace(/ +/g, '-');
+  const icon = sectionIcons.get(category) ?? '📂';
+  return '<a name="' + (anchor || category) + '"></a>\n\n### ' + icon + ' ' + text(title);
+}
+
 function folders(dir) {
   if (!fs.lstatSync(dir).isDirectory()) throw Error('Directorio no válido: ' + dir);
   return fs.readdirSync(dir, { withFileTypes: true }).filter(d => d.isDirectory() && slug.test(d.name))
@@ -186,7 +198,7 @@ export function generate(root) {
       if (active.length) examples.push('### Otras skills');
       examples.push(table(rows, { examples: true }));
     }
-    if (main.length) sections.push([heading, ...main].join('\n\n'));
+    if (main.length) sections.push([coverHeading(category, title), ...main].join('\n\n'));
     const file = at('ejemplos',category,'README.md');
     let base = index || '[EpiSkills](../../) / Ejemplos\n\n' + heading + '\n';
     if (!base.includes(start) && !base.includes(end)) base = base.trimEnd() + '\n\n' + start + '\n' + end + '\n';
@@ -195,7 +207,7 @@ export function generate(root) {
   }
   const file = at('README.md');
   const original = read(file);
-  const next = replaceBlock(original, sections.join('\n\n'), file);
+  const next = replaceBlock(original, sections.join('\n\n---\n\n'), file);
   if (next !== original) changes.set(file, next);
 
   // Validate the whole catalog before saving any artwork or Markdown.

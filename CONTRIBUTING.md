@@ -14,6 +14,17 @@ Co-authored-by: Codex <267193182+codex@users.noreply.github.com>
 
 Los archivos que se generan al actualizar el catálogo o el horario conservan la autoría del cambio de origen. GitHub Actions queda registrado como ejecutor del commit, con un enlace al cambio que lo originó.
 
+### Licencias de terceros
+
+La [licencia MIT de EpiSkills](LICENSE) se aplica al código original del proyecto, incluidos el instalador, el actualizador y el generador del catálogo. Al incorporar una skill se conservan sus condiciones de distribución. Revisa también los créditos de los ejemplos antes de reutilizar imágenes, audio o datos.
+
+| Skill | Licencia de origen |
+| --- | --- |
+| Academic Course Creator | [CC BY 4.0](skills/academic-course-creator/LICENSE.txt) |
+| Full-Text Retrieval, Self-Review y Verify Refs | MIT de Aperivue para [Full-Text Retrieval](skills/fulltext-retrieval/LICENSE.txt), [Self-Review](skills/self-review/LICENSE.txt) y [Verify Refs](skills/verify-refs/LICENSE.txt) |
+| Motion Educator | [MIT de Zeative](skills/motion-educator/LICENSE) y [aviso de reanimate](skills/motion-educator/kit/engine/LICENSE-reanimate) |
+| Roast My Chart | [MIT para la skill y CC BY-NC 4.0 para las fichas de Data to Viz](skills/roast-my-chart/LICENSE.txt) |
+
 ## 1. Elige la categoría
 
 La carpeta del ejemplo determina en qué tabla aparece la skill. Por ejemplo, la prueba de Roast My Chart está en [`ejemplos/visualizacion-de-datos/roast-my-chart/`](ejemplos/visualizacion-de-datos/roast-my-chart/). Si es la primera skill de una categoría, GitHub crea la tabla y el índice de ejemplos al publicarla.

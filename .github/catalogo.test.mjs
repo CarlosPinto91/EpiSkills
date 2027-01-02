@@ -71,9 +71,11 @@ test('agrupa por categoría, ordena, conserva los demás bloques y genera enlace
   assert.ok(main.endsWith('Créditos\n'));
   assert.equal(main.match(/<table /g).length, 2);
   assert.equal(main.match(/>Probar<\/a>/g).length, 3);
-  assert.ok(main.indexOf('## Epidemiología') < main.indexOf('AJUSTES'));
+  assert.ok(main.includes('<a name="epidemiología"></a>\n\n### 🔎 Epidemiología'));
+  assert.ok(main.indexOf('### 🔎 Epidemiología') < main.indexOf('AJUSTES'));
+  assert.equal(main.match(/^---$/gm).length, 1);
   assert.ok(main.indexOf('AJUSTES') < main.indexOf('TASAS'));
-  assert.ok(main.indexOf('TASAS') < main.indexOf('## Salud pública y territorio'));
+  assert.ok(main.indexOf('TASAS') < main.indexOf('### 🏥 Salud pública y territorio'));
   assert.ok(main.includes('Calcula tasas por grupo.</td>'));
   assert.ok(main.includes('src="recursos/tasas.png" width="48" height="48"'));
   assert.ok(main.includes('href="ejemplos/epidemiologia/tasas/">Probar'));
@@ -173,7 +175,7 @@ test('las fichas se editan, se escapan los textos y las filas se trasladan o ret
   fs.renameSync(file('ejemplos/mapas/prueba'), file('ejemplos/bioestadistica/prueba'));
   write('ejemplos/bioestadistica/prueba/ficha.json', '{"descripcion":"Texto revisado."}');
   build();
-  assert.ok(read().includes('## Bioestadística'));
+  assert.ok(read().includes('### 📊 Bioestadística'));
   assert.ok(read().includes('Texto revisado.'));
   assert.equal(read().match(/>Probar<\/a>/g).length, 1);
   assert.ok(!read('ejemplos/mapas/README.md').includes('prueba/'));
