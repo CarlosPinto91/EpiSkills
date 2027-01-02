@@ -12,7 +12,7 @@ Quien prepara el cambio conserva la autoría principal del commit. Si [Codex](ht
 Co-authored-by: Codex <267193182+codex@users.noreply.github.com>
 ~~~
 
-Las actualizaciones automáticas del catálogo y del horario conservan la autoría de GitHub Actions.
+Los archivos que se generan al actualizar el catálogo o el horario conservan la autoría del cambio de origen. GitHub Actions queda registrado como ejecutor del commit, con un enlace al cambio que lo originó.
 
 ## 1. Elige la categoría
 

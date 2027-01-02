@@ -48,5 +48,7 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Sincroniza el catálogo y el horario de EpiSkills"
+          autor="$(git show -s --format='%an <%ae>' HEAD)"
+          git commit --author="$autor" -m "Sincroniza el catálogo y el horario de EpiSkills" \
+            -m "GitHub Actions generó estos archivos a partir de $(git rev-parse HEAD)."
           git push origin HEAD:main
