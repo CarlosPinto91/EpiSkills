@@ -61,7 +61,7 @@ Si aparece un menú, elige dónde instalar las skills. Luego abre una sesión nu
   </tr>
   <tr>
     <td width="296" valign="middle" nowrap><a href="skills/motion-educator/"><img src="recursos/automaticos/motion-educator.png" width="48" height="48" alt="Motion Educator" align="center"></a> &nbsp; <strong><a href="skills/motion-educator/">Motion Educator</a></strong></td>
-    <td width="420" valign="middle">Convierte un guion científico en un video educativo con animaciones 3D, narración y subtítulos.</td>
+    <td width="420" valign="middle">Convierte el contenido de un artículo científico en un video educativo con animaciones 3D, narración y subtítulos.</td>
     <td width="150" valign="middle" nowrap><a href="ejemplos/visualizacion-de-datos/motion-educator/">Probar</a>&nbsp;|&nbsp;<a href="skills/motion-educator/SKILL.md">Código</a></td>
   </tr>
 </table>
