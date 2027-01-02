@@ -21,10 +21,15 @@ Abre la carpeta de tu proyecto en Codex o Claude Code. Para instalar el catálog
 npx CarlosPinto91/EpiSkills
 ~~~
 
+<details>
+<summary><strong>Requisitos y opciones de instalación</strong></summary>
+
 - **Requisitos** · [Node.js 20 o posterior](https://nodejs.org/es/download) y [Git](https://git-scm.com/downloads).
 - **[Elegir la aplicación](actualizador/#activar-la-suscripción)** · Si aparece un menú, elige la aplicación. Al terminar, abre una sesión nueva en el proyecto.
 - **[Actualizaciones automáticas](actualizador/#cómo-cambia-el-horario)** · EpiSkills busca novedades **[cada jueves a las 11:00 a. m.](horario.json)** (hora local).
 - **[Instalación puntual](actualizador/#instalación-puntual)** · Instala una skill o todo el catálogo sin activar las actualizaciones automáticas.
+
+</details>
 
 ---
 
@@ -91,12 +96,3 @@ npx CarlosPinto91/EpiSkills
 </table>
 
 <!-- episkills:fin -->
-
----
-
-### 📖 Ayuda y licencias
-
-- **[Guía del actualizador](actualizador/)** · Consulta el estado de la instalación, busca novedades o desactiva la actualización semanal.
-- **[Cómo contribuir](CONTRIBUTING.md)** · Comparte una skill con un ejemplo que otras personas puedan repetir.
-- **[Seguridad](SECURITY.md)** · Consulta cómo comunicar una vulnerabilidad de forma privada.
-- **[Licencia MIT](LICENSE)** · Cubre el código propio de EpiSkills. Las skills y los recursos de terceros conservan [sus licencias originales](CONTRIBUTING.md#licencias-de-terceros).
