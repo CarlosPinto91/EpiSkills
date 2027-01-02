@@ -21,4 +21,4 @@ Fuente primaria de los datos y de los intervalos de confianza (IC) · [Knowler e
 
 El [párrafo del borrador](../informe.md) habla del análisis global y usa la estimación del subgrupo. El [documento editable](../Informe-Monteluz.docx?raw=true) propone sustituir el 71 % por el 58 %. Si necesitas comunicar el 71 %, escribe que corresponde a los participantes de 60 años o más.
 
-La última palabra siempre la tiene el epidemiólogo o el salubrista.
+La decisión la toma el epidemiólogo.

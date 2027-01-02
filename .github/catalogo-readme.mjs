@@ -46,7 +46,7 @@ function table(rows, { examples = false, grouped = false, subcategory = '' } = {
   const lines = [
     '<table width="100%">',
     '  <tr>',
-    '    <th width="296" align="left">' + (grouped ? 'Subcategoría' : 'Skill') + '</th>',
+    '    <th width="296" align="left">Skill</th>',
     '    <th width="420" align="left">' + (examples ? 'Ejemplo' : '¿Para qué sirve?') + '</th>',
     '    <th width="150" align="left">Enlaces</th>',
     '  </tr>'

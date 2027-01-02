@@ -4,13 +4,13 @@ En **EpiSkills** comparto las skills/habilidades de IA que he probado en epidemi
 
 ### Instalar en Codex y Claude Code
 
-Con [Node.js 20 o posterior](https://nodejs.org/es/download) y [Git](https://git-scm.com/downloads), abre la terminal en la carpeta del proyecto. El mismo comando prepara las dos aplicaciones. Puedes usar cualquiera de ellas.
+Abre Claude Code o Codex en la carpeta de tu proyecto. Pega el siguiente comando en el chat y pídele que lo ejecute.
 
 ~~~bash
 npx CarlosPinto91/EpiSkills instalar
 ~~~
 
-Para instalar **solo las tres skills de [verificación de citas y datos](ejemplos/investigacion/citas/)**, usa `npx CarlosPinto91/EpiSkills instalar citas`. Abre una sesión nueva en el proyecto. Estas instalaciones puntuales conservan tus cambios locales y no activan tareas programadas.
+El comando instala todas las skills en el proyecto para ambas aplicaciones. Necesitas [Node.js 20 o posterior](https://nodejs.org/es/download) y [Git](https://git-scm.com/downloads).
 
 <details>
 <summary><strong>Recibir actualizaciones automáticas de todo el catálogo</strong></summary>
@@ -46,7 +46,7 @@ EpiSkills instala todas las skills y activa las **actualizaciones automáticas**
 
 <table width="100%">
   <tr>
-    <th width="296" align="left">Subcategoría</th>
+    <th width="296" align="left">Skill</th>
     <th width="420" align="left">¿Para qué sirve?</th>
     <th width="150" align="left">Enlaces</th>
   </tr>

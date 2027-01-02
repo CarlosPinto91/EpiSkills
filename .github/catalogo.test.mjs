@@ -67,6 +67,8 @@ test('muestra una fila para la subcategoría y conserva el orden y las rutas de 
   const main = read();
   assert.equal(main.match(/>Probar<\/a>/g).length, 2);
   assert.ok(main.includes('Citas &amp; datos') && main.includes('Comparan cifras y fuentes.'));
+  assert.equal(main.match(/>Skill<\/th>/g).length, 2);
+  assert.ok(!main.includes('>Subcategoría</th>'));
   assert.ok(main.includes('>¿Para qué sirve?</th>') && !main.includes('>Ejemplo</th>'));
   assert.ok(!main.includes('¿El valor es') && !main.includes('Paso 1'));
   assert.ok(main.includes('href="ejemplos/investigacion/citas/">Probar'));

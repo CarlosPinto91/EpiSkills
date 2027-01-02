@@ -57,7 +57,7 @@ Abrí la [tabla 2 del artículo de Knowler y colaboradores](https://pmc.ncbi.nlm
 
 Cambié el porcentaje del análisis global al **58 %**. Conservé el **71 %** en la fila de los participantes de 60 años o más. En el [informe con control de cambios](Informe-Monteluz.docx?raw=true) puedes aceptar o rechazar la corrección desde **Revisar** en Word.
 
-La última palabra siempre la tiene el epidemiólogo o el salubrista.
+La decisión la toma el epidemiólogo.
 
 ## Demostración en 20 segundos
 

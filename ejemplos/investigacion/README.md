@@ -34,3 +34,13 @@
 </table>
 
 <!-- episkills:fin -->
+
+### Instalar las tres skills de verificación de citas y datos
+
+Para instalar solo `verify-refs`, `fulltext-retrieval` y `self-review` en Codex y Claude Code, ejecuta este comando en la carpeta del proyecto.
+
+~~~bash
+npx CarlosPinto91/EpiSkills instalar citas
+~~~
+
+Abre una sesión nueva en el proyecto. Esta instalación conserva tus cambios locales y no activa tareas programadas.
