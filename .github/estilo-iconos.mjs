@@ -74,6 +74,13 @@ const grid = (ys,xs,color) => ys.map(y => xs.map(x => box(x,y,16,10,3,color)).jo
 
 // Main silhouettes use the same warm-white, blue and turquoise materials as the bars.
 const subjects = {
+  video: () => raised(box(24,52,96,65,11,'white') + box(28,57,88,56,8,'navy')) +
+    raised(box(24,51,96,15,3,'white') +
+      [36,58,80,102].map(x => path(`M${x} 52h11l-9 13h-11Z`,'navy')).join('')) +
+    move('rotate(-14 25 51)', raised(box(24,35,96,16,4,'white') +
+      [29,51,73,95].map(x => path(`M${x} 36h11l9 14h-11Z`,'navy')).join(''))) +
+    disk(29,51,5,'aqua'),
+
   graficos: () => raised(box(26,69,25,43,6,'white')) + raised(box(54.5,51,25,61,6,'sky')) + raised(box(83,33,27,79,6,'aqua')),
 
   mapa: () => raised(path('M22 48Q22 43 27 41L52 29V98L27 110Q22 112 22 107Z','white') +
@@ -143,6 +150,8 @@ const subjects = {
 };
 
 const accents = {
+  reproducir: () => path('M60 76Q60 70 66 73L92 87Q98 90 92 93L66 107Q60 110 60 104Z','gold'),
+
   pin: () => path('M105 115C98 106 84 90 84 76A21 21 0 1 1 126 76C126 90 112 106 105 115Z','gold') +
     disk(105,76,9,'white'),
 

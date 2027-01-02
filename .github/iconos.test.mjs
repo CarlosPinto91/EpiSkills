@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { renderIcon, selectIcon } from './iconos.mjs';
 
 const cases = {
+  video: 'Crea videos educativos con animaciones 3D',
   mapa: 'Mapea la incidencia por municipio',
   metaanalisis: 'Create a forest plot for a meta-analysis',
   supervivencia: 'Estima curvas de Kaplan-Meier',
@@ -40,6 +41,8 @@ test('identifica funciones en español e inglés y dibuja PNG transparentes de 1
 });
 
 test('prioriza el nombre, elige el detalle por acción y conserva los resultados al repetir', () => {
+  assert.deepEqual(selectIcon({ id: 'motion-educator', description: 'Create and review educational videos' }),
+    { topic: 'video', badge: 'reproducir' });
   const chart = { id: 'roast-my-chart', description: 'Review charts, maps and dashboards' };
   assert.deepEqual(selectIcon(chart), { topic: 'graficos', badge: 'llama' });
   assert.deepEqual(selectIcon({ name: 'Calidad de datos', description: 'Valida los registros' }),

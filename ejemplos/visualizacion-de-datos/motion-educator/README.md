@@ -6,15 +6,13 @@ Usé [Motion Educator](../../../skills/motion-educator/SKILL.md) en Codex para d
 
 **[Instalar en Codex o Claude Code](../../../skills/motion-educator/#instalación)** · [Copiar la instrucción](#repite-la-prueba-en-codex-o-claude-code) · [Abrir el guion visual en PDF](guion-visual.pdf)
 
-## Tres escenas del video
+## Demostración en 30 segundos
 
-<p align="center">
-  <a href="union.jpg"><img src="union.jpg" width="32%" alt="Un brazo del anticuerpo se aproxima a NS1. La unión es una ilustración en 3D."></a>
-  <a href="cultivo.jpg"><img src="cultivo.jpg" width="32%" alt="Fibras del glucocáliz que recubre el endotelio. El resultado se observó en células en cultivo."></a>
-  <a href="hipotesis.jpg"><img src="hipotesis.jpg" width="32%" alt="Glóbulos rojos en un vaso. El menor riesgo de choque se presenta como hipótesis por confirmar."></a>
-</p>
+https://github.com/user-attachments/assets/5e3b725c-4b28-4590-8cff-765cdb04ed90
 
-La secuencia muestra una unión ilustrativa, un resultado experimental y una pregunta clínica. Abre cada fotograma para verlo en tamaño completo.
+[Descargar el video en MP4](dengue-ns1.mp4?raw=true) · [Consultar los subtítulos](dengue.srt)
+
+Usé Motion Educator para el guion visual y la animación 3D. Generé la narración por separado con [edge-tts](https://github.com/rany2/edge-tts) y la voz mexicana Dalia de Microsoft. Sincronicé los planos y los subtítulos con los tiempos de cada palabra.
 
 ## Repite la prueba en Codex o Claude Code
 
@@ -42,6 +40,6 @@ Comprueba las fuentes y muéstrame el guion visual antes de animar. Para esta pr
 | 18 a 24 s | En células endoteliales humanas en cultivo, el suero de personas vacunadas limitó el aumento de permeabilidad inducido por NS1 y ayudó a preservar componentes del glucocáliz. | [Figura 3](https://www.harrisresearchprogram.org/s/jiz081-n7g4.pdf#page=6) y [figura 6](https://www.harrisresearchprogram.org/s/jiz081-n7g4.pdf#page=9). |
 | 24 a 30 s | Una menor fuga de plasma podría ayudar a conservar el volumen circulante y reducir el riesgo de choque. El estudio no evaluó ese desenlace clínico. | [Discusión del estudio](https://www.harrisresearchprogram.org/s/jiz081-n7g4.pdf#page=9) y [características del dengue grave según los CDC](https://www.cdc.gov/dengue/es/hcp/clinical-signs/caracteristicas-clinicas-del-dengue.html). |
 
-La prueba de EpiSkills usa la plantilla [Micro](../../../skills/motion-educator/templates/micro/template.md) y reproduce el guion en 12 planos y 36 viñetas. Los fotogramas corresponden a la edición personalizada del video. La posición de las moléculas es ilustrativa. El estudio no determinó esa estructura tridimensional.
+La prueba de EpiSkills usa la plantilla [Micro](../../../skills/motion-educator/templates/micro/template.md) y reproduce el guion en 12 planos y 36 viñetas. El video usa una adaptación de esa plantilla. La posición de las moléculas es ilustrativa. El estudio no determinó esa estructura tridimensional.
 
-[Comparar los 12 subtítulos y sus tiempos](dengue.srt) · [Consultar la publicación original](https://doi.org/10.1093/infdis/jiz081)
+[Consultar la publicación original](https://doi.org/10.1093/infdis/jiz081)

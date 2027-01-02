@@ -4,7 +4,7 @@
 
 Una skill de [Zeative](https://github.com/zeative/motion-educator) para crear videos educativos a partir de una pregunta, un artículo o un guion. Primero dibuja las escenas y vincula cada afirmación con su fuente. Tras revisar el guion visual, puedes producir un MP4 con animaciones 3D, narración y subtítulos.
 
-**[Probarla con el estudio sobre dengue y NS1](../../ejemplos/visualizacion-de-datos/motion-educator/)** · [Ver la demostración](../../ejemplos/visualizacion-de-datos/motion-educator/#tres-escenas-del-video) · [Leer las instrucciones originales](https://github.com/zeative/motion-educator/blob/7ff07ee71d02ebc31ffc128da5a59351c413b1fd/SKILL.md)
+**[Probarla con el estudio sobre dengue y NS1](../../ejemplos/visualizacion-de-datos/motion-educator/)** · [Ver el video](../../ejemplos/visualizacion-de-datos/motion-educator/#demostración-en-30-segundos) · [Leer las instrucciones originales](https://github.com/zeative/motion-educator/blob/7ff07ee71d02ebc31ffc128da5a59351c413b1fd/SKILL.md)
 
 ## Qué puedes hacer
 
@@ -15,7 +15,7 @@ Una skill de [Zeative](https://github.com/zeative/motion-educator) para crear vi
 | Animación 3D | ¿El acercamiento permite reconocer las estructuras y seguir su interacción? |
 | Edición | ¿Los subtítulos dejan ver la imagen y se entiende el mensaje sin sonido? |
 
-Para probarla preparé un [video vertical de 30 segundos](../../ejemplos/visualizacion-de-datos/motion-educator/) sobre anticuerpos contra la proteína NS1 del dengue. El ejemplo incluye el guion visual, los subtítulos y tres fotogramas para comparar el resultado.
+Para probarla preparé un [video vertical de 30 segundos](../../ejemplos/visualizacion-de-datos/motion-educator/) sobre anticuerpos contra la proteína NS1 del dengue. En la página del ejemplo puedes reproducir el video, revisar el guion visual y consultar los subtítulos.
 
 ## Instalación
 

@@ -99,7 +99,7 @@ Si subes los archivos por separado, la fila aparecerá cuando estén la skill y 
 
 GitHub Actions genera un PNG de 144 × 144 píxeles y lo muestra a 48 × 48 en las dos tablas. El generador reconoce palabras clave en español e inglés en el nombre, la descripción, el ejemplo y la categoría. Usa el mismo estilo de [Roast My Chart](recursos/roast-my-chart.png) y combina un símbolo con un detalle naranja según la tarea. Por ejemplo, para limpiar datos dibuja una base de datos con destellos.
 
-Si quieres elegir el símbolo, añade un campo como `"icono": "mapa"` en el archivo `ficha.json` del ejemplo.
+Si quieres elegir el símbolo, añade un campo como `"icono": "mapa"` en el archivo `ficha.json` del ejemplo. Para una claqueta con el botón de reproducción, usa `"icono": "video"`.
 
 <details>
 <summary><strong>Ver los 18 símbolos y sus nombres para ficha.json</strong></summary>

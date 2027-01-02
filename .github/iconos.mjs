@@ -4,6 +4,7 @@ import { artwork } from './estilo-iconos.mjs';
 // Specific methods precede broad topics to break ties. Match whole words in
 // Spanish or English. Only the internal identifiers ever reach the renderer.
 const topics = [
+  ['video',        /videos?|videoclips?|animacion(?:es)?|animations?|motion graphics/, 'reproducir'],
   ['mapa',         /mapas?|mapea\w*|mapeo|maps?|mapping|geogra\w*|geocod\w*|geoespacial\w*|geospatial|espacial\w*|spatial|cartograf\w*|choropleth|coroplet\w*|gis|sig/, 'pin'],
   ['metaanalisis', /meta ?anali\w*|meta ?analy\w*|forest ?plots?|diagrama de bosque|heterogene\w*|efectos (?:fijos|aleatorios)/, 'lupa'],
   ['supervivencia',/supervivencia|sobrevida|survival|kaplan meier|cox|hazard ratios?|tiempo al evento|time to event/, 'lupa'],
@@ -54,7 +55,7 @@ export function selectIcon({ id, name, description, category, example, card = {}
   const action = [title, brief, detail.slice(0, 180)].join(' ');
   let badge = chosen.badge;
   if (chosen.id === 'graficos' && /\b(roast|critic\w*|audit\w*|revis\w*|review\w*)\b/.test(action)) badge = 'llama';
-  else if (chosen.id !== 'mapa') {
+  else if (chosen.id !== 'mapa' && chosen.id !== 'video') {
     if (/\b(limpi\w*|clean\w*|depur\w*|deduplic\w*)\b/.test(action)) badge = 'destello';
     else if (/\b(valid\w*|verific\w*|check\w*|audit\w*|evalua\w*)\b/.test(action)) badge = 'verificado';
     else if (/\b(busc\w*|search\w*|explor\w*|revis\w*|review\w*)\b/.test(action)) badge = 'lupa';
