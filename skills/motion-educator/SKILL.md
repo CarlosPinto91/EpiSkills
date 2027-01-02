@@ -1,6 +1,6 @@
 ---
 name: motion-educator
-description: Make educational motion videos (explainers, lessons, concept films, shorts, "video educativo", "video edukasi") in one of 16 visual templates, built in code with diagrams, charts, 3D, captions, narration, music and sound, rendered frame by frame to MP4, landscape 16:9 or portrait 9:16. Always storyboard first - a drawn storyboard checked by a tool and shown to the person before anything is built. Narration is written as talk (Indonesian or English), performed as one take with ElevenLabs, and the picture is cut to the voice. Use when the user asks for an educational or explainer video, an animated lesson, a "how does X work" or "why is X" film, a science, maths, history, finance or product explanation in motion, pastes a template prompt from the motion-educator gallery, invokes /motion-educator, asks to storyboard one, or wants a new visual template made from a reference video or site.
+description: Make educational motion videos (explainers, lessons, concept films, shorts, "video educativo", "video edukasi") in one of 16 visual templates, built in code with diagrams, charts, 3D, captions, narration, music and sound, rendered frame by frame to MP4, landscape 16:9 or portrait 9:16. Always storyboard first - a drawn storyboard checked by a tool and shown to the person before anything is built. Narration is one take with Edge TTS (free, online), ElevenLabs or an imported recording. Cut the picture to the voice. Use when the user asks for an educational or explainer video, an animated lesson, a "how does X work" or "why is X" film, a science, maths, history, finance or product explanation in motion, pastes a template prompt from the motion-educator gallery, invokes /motion-educator, asks to storyboard one, or wants a new visual template made from a reference video or site.
 argument-hint: "[a topic, or a template prompt from the gallery]"
 ---
 
@@ -65,7 +65,7 @@ Read only the reference your current step needs.
 | Building real things in detail; directing the camera | `references/detail.md` |
 | Building the film with the kit | `references/engine.md`, then `references/motion.md` |
 | Writing the narration: talk, not captions; Indonesian and English register | `references/narration.md` |
-| The voice: choosing it, performing one take with ElevenLabs, cutting the film to it | `references/voice.md` |
+| The voice: one take with Edge TTS, ElevenLabs or a recording, then the cut | `references/voice.md` |
 | Music, sound effects, the mix | `references/sound.md` |
 | Checking the render, independent review | `references/review.md` |
 
@@ -158,9 +158,14 @@ film in frames), then the shots.
 Follow `references/voice.md`: choose a voice native to the language (let the person hear two or three if you can),
 perform the whole script as one take, and cut the film to it. The storyboard's times are the take's from here on.
 
+For free narration, use the EpiSkills Edge TTS option. Set `voice.backend` to `edge` and use an Edge
+`voice_id` such as `es-MX-DaliaNeural`, with `rate` and `pitch` as needed. Run `python -m pip install --upgrade edge-tts`
+in the production environment if missing. The text goes to Microsoft online. Use captions or local recordings
+for sensitive content. Keep existing ElevenLabs boards on ElevenLabs. Never switch to a paid service on failure.
+
 ```sh
 node kit/audio/voice.mjs films/NAME --script                       # the take to perform
-node kit/audio/voice.mjs films/NAME --generate                     # with an API key: the take and its word times
+node kit/audio/voice.mjs films/NAME --generate                     # Edge TTS without a key or ElevenLabs with its API key
 node kit/audio/voice.mjs films/NAME --take AUDIO --words WORDS     # with a speech connector: hand both back
 node kit/audio/voice.mjs films/NAME                                # every shot's time, and the words to listen to
 ```

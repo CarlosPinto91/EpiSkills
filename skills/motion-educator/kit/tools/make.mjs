@@ -11,6 +11,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { python } from "./python.mjs";
 
 const args = process.argv.slice(2);
 const film = resolve(args.find((arg) => !arg.startsWith("--") && existsSync(join(arg, "storyboard.json"))) ?? ".");
@@ -37,8 +38,8 @@ step("storyboard", "node", [join(kit, "tools", "storyboard.mjs"), film]);
 if ((sb.shots ?? []).some((shot) => shot.voice)) step("narration", "node", [join(kit, "audio", "voice.mjs"), film]);
 step(draft ? "render (draft, 30 fps)" : "render", "node", [join(kit, "tools", "render.mjs"), film, ...(draft ? ["--fps", "30"] : []), ...only, ...jobs]);
 if (existsSync(join(film, "cues.json"))) {
-  step("mix", "python3", [join(kit, "audio", "mix.py"), film]);
-  step("mix (music and voice only)", "python3", [join(kit, "audio", "mix.py"), film, "--no-sfx", "--out", join(film, "out", `${name}-music-only.mp4`)]);
+  step("mix", python, [join(kit, "audio", "mix.py"), film]);
+  step("mix (music and voice only)", python, [join(kit, "audio", "mix.py"), film, "--no-sfx", "--out", join(film, "out", `${name}-music-only.mp4`)]);
 }
 step("measure", "node", [join(kit, "tools", "check.mjs"), film]);
 const finished = existsSync(join(film, "out", `${name}.mp4`)) ? join(film, "out", `${name}.mp4`) : join(film, "out", "picture.mp4");

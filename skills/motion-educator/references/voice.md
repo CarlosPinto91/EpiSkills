@@ -47,7 +47,54 @@ hear. So:
 
 If nobody can listen before the film is made, say which voice you chose and why, and that it is a guess.
 
-## Performing the script: one take
+## Free narration with Edge TTS
+
+EpiSkills adds this option to Zeative's kit. When the user asks for free speech, put
+`"backend": "edge"` in the storyboard's `voice` object and pick a voice for the requested locale.
+Keep the provider, language and pacing visible on the board. This is an online service. Only the text to
+speak goes to Microsoft's voice service. Use local `--take` and `--words` files or captions for private scripts.
+
+```json
+{
+  "voice": {
+    "backend": "edge",
+    "voice_id": "es-MX-DaliaNeural",
+    "name": "Dalia",
+    "language": "es-MX",
+    "rate": "-9%",
+    "pitch": "+0Hz"
+  }
+}
+```
+
+From the production workspace, use a Python environment with the optional [edge-tts](https://github.com/rany2/edge-tts)
+package (tested with 7.4.3). If necessary, set `PYTHON` to its interpreter's path. On Unix use `python3`
+if that is the command for your environment.
+
+```sh
+python -m pip install --upgrade edge-tts
+python -m edge_tts --list-voices
+node kit/tools/doctor.mjs
+node kit/audio/voice.mjs films/NAME --script
+node kit/audio/voice.mjs films/NAME --generate
+node kit/audio/voice.mjs films/NAME
+```
+
+Use the service's exact voice ID. Rate and pitch are signed strings. They default to `+0%` and `+0Hz`.
+The script preview removes direction tags and emphasis markup for Edge. Shape the delivery with punctuation.
+Generate the full script once. The tool stores `voice/take.mp3`, word times in `voice/words.json`, the
+timeline in `voice/voice.json` and subtitles in `voice/subtitles.srt`. It updates the shot times and
+duration in `storyboard.json`. Check the new length and listen to abbreviations and names. Change
+the script or delivery and generate again if necessary. Changing the voice, rate or pitch invalidates the take.
+
+The Edge option requires no API key. It uses no ElevenLabs credits and does not switch providers on failure.
+If a take fails, check connectivity, the installed package and the selected voice. For an existing workspace,
+run the updated kit in a fresh folder or merge its changes into your local copy of `kit/` first.
+
+## Performing the script with ElevenLabs
+
+Existing ElevenLabs boards can keep their current voice object. To select the provider explicitly, use
+`"backend": "elevenlabs"`. The following model and connector advice applies to ElevenLabs.
 
 ```sh
 node kit/audio/voice.mjs films/NAME --script      # the take to perform, and each shot's part of it

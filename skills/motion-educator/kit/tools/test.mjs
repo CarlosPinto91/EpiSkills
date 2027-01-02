@@ -5,10 +5,11 @@
 //
 // It needs what a film needs (run kit/tools/doctor.mjs first) but not the sound library and not an API key.
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { python } from "./python.mjs";
 import { sketch } from "./sketch.mjs";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -26,8 +27,9 @@ function test(name, fn) {
     console.log(`  FAIL  ${name}\n        ${String(error.message).split("\n").slice(0, 6).join("\n        ")}`);
   }
 }
-const run = (cmd, args, { expect = 0, cwd } = {}) => {
-  const result = spawnSync(cmd, args, { encoding: "utf8", cwd });
+const run = (cmd, args, { expect = 0, cwd, env } = {}) => {
+  const result = spawnSync(cmd, args, { encoding: "utf8", cwd, env });
+  if (result.error) throw result.error;
   if (result.status !== expect) throw new Error(`${cmd} ${args.slice(0, 3).join(" ")} exited with ${result.status}, expected ${expect}\n${(result.stderr || result.stdout).trim().split("\n").slice(-5).join("\n")}`);
   return result.stdout + result.stderr;
 };
@@ -67,7 +69,7 @@ try {
   test("the scaffold makes a workspace with a landscape and a portrait film", () => {
     run("node", [tool("new.mjs"), workspace, "wide"]);
     run("node", [tool("new.mjs"), workspace, "tall", "--portrait"]);
-    symlinkSync(join(repo, "node_modules"), join(workspace, "node_modules"), "dir");
+    symlinkSync(join(repo, "node_modules"), join(workspace, "node_modules"), process.platform === "win32" ? "junction" : "dir");
     assert(existsSync(join(workspace, "kit", "engine", "motion.js")), "the kit was not copied");
     assert(JSON.parse(readFileSync(join(workspace, "films", "tall", "storyboard.json"), "utf8")).format === "1080x1920", "the portrait film is not 1080x1920");
   });
@@ -93,6 +95,39 @@ try {
   // A stand-in film that speaks: three speaking shots and a silent last one, and a stand-in take whose "words" are
   // bursts of tone at known times, with a long pause before the third line.
   const voiceTool = join(workspace, "kit", "audio", "voice.mjs");
+  test("Edge TTS: generate offline with a fixture, check word times and keep the take on failure", () => {
+    const film = join(workspace, "films", "edge");
+    mkdirSync(film, { recursive: true });
+    const board = join(film, "storyboard.json");
+    const story = {
+      voice: { backend: "edge", voice_id: "es-MX-DaliaNeural", rate: "-9%", pitch: "+0Hz", direction: "[warmly]" },
+      shots: [{ id: "s01", voice: "[warmly] La *célula*" }, { id: "s02", voice: "cambia." }],
+    };
+    writeFileSync(board, JSON.stringify(story));
+    const env = { ...process.env, PYTHONPATH: film, ELEVENLABS_API_KEY: "" };
+    run("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono", "-t", "1.2", join(film, "fixture.mp3")]);
+    writeFileSync(join(film, "edge_tts.py"), `from pathlib import Path
+class Communicate:
+    def __init__(self, text, voice, rate, pitch, boundary):
+        assert (text, voice, rate, pitch, boundary) == ("La célula cambia.", "es-MX-DaliaNeural", "-9%", "+0Hz", "WordBoundary")
+    async def stream(self):
+        yield {"type": "audio", "data": Path(__file__).with_name("fixture.mp3").read_bytes()}
+        for i, word in enumerate(["La", "célula", "cambia"]):
+            yield {"type": "WordBoundary", "offset": 1000000 + i * 3000000, "duration": 2800000, "text": word}
+`);
+    run("node", [voiceTool, film, "--generate"], { env });
+    const file = (name) => readFileSync(join(film, "voice", name));
+    const voice = JSON.parse(file("voice.json"));
+    assert(voice.agreement === 1 && voice.lines.s02.from === 0.7, "wrong Edge word alignment");
+    const cues = [...file("subtitles.srt").toString().matchAll(/([\d:,]+) --> ([\d:,]+)/g)];
+    assert(cues.length === 2 && cues[0][2] <= cues[1][1], "overlapping captions");
+    const saved = ["voice.json", "take.mp3", "words.json"].map((name) => [name, file(name)]);
+    story.voice.rate = "-5%";
+    writeFileSync(board, JSON.stringify(story));
+    run("node", [voiceTool, film], { env, expect: 1 });
+    run("node", [voiceTool, film, "--generate"], { env, expect: 1 });
+    for (const [name, before] of saved) assert(file(name).equals(before), "failed synthesis replaced " + name);
+  });
   test("tall: the script is one take; a performance is taken in, matched to the script and the film is cut to it", () => {
     const plan = JSON.parse(readFileSync(join(tall, "storyboard.json"), "utf8"));
     const base = plan.shots[0];
@@ -184,7 +219,7 @@ try {
 
   test("tall: the mixer lays the narration on the picture at the target loudness", () => {
     writeFileSync(join(tall, "cues.json"), '{ "music": { "file": "none" }, "events": [] }\n');
-    const out = run("python3", [join(workspace, "kit", "audio", "mix.py"), tall, "--no-music"]);
+    const out = run(python, [join(workspace, "kit", "audio", "mix.py"), tall, "--no-music"]);
     assert(/2 voice stretches/.test(out), `the mix did not lay both stretches of the take: ${out.trim()}`);
     const lufs = Number(out.match(/mix: (-?[\d.]+) LUFS/)?.[1]);
     assert(Math.abs(lufs + 14) < 1.5, `mixed at ${lufs} LUFS, expected about -14`);
@@ -212,7 +247,7 @@ try {
   test("the reference tools read drawings on twos and find a clip's offset", () => {
     const ref = join(workspace, "ref");
     const twos = join(ref, "twos.mp4");
-    run("mkdir", ["-p", ref]);
+    mkdirSync(ref, { recursive: true });
     run("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=480x270:rate=24:duration=3", "-vf", "fps=12,fps=24", "-pix_fmt", "yuv420p", twos]);
     const motion = run("node", [tool("reference.mjs"), "motion", twos]);
     assert(/on twos/.test(motion) && /stepped 12/.test(motion), motion.trim());

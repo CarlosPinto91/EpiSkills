@@ -8,8 +8,8 @@
 //                                                        take in a performance: AUDIO is a file or an https URL, WORDS the
 //                                                        time of every word in it (a transcription with word times: a file
 //                                                        or an https URL)
-//   node kit/audio/voice.mjs films/NAME --generate       perform it with the ElevenLabs API (ELEVENLABS_API_KEY), which
-//                                                        returns the take and its word times together
+//   node kit/audio/voice.mjs films/NAME --generate       use voice.backend ("edge" or "elevenlabs", the legacy default)
+//   Edge example: "voice": { "backend": "edge", "voice_id": "es-MX-DaliaNeural", "rate": "-9%", "pitch": "+0Hz" }
 //   node kit/audio/voice.mjs films/NAME --retime         set every shot's start and end in storyboard.json from the take
 //
 // In storyboard.json each speaking shot has "voice": its part of the script, in order. Read one after another the
@@ -22,8 +22,10 @@
 // times are not the take's.
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { python } from "../tools/python.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
@@ -31,6 +33,10 @@ const film = resolve(args.find((arg, i) => !arg.startsWith("--") && !["--take", 
 const boardFile = join(film, "storyboard.json");
 if (!existsSync(boardFile)) throw new Error("pass the film's folder (the one with storyboard.json)");
 const sb = JSON.parse(readFileSync(boardFile, "utf8"));
+const backend = sb.voice?.backend ?? "elevenlabs";
+const edge = backend === "edge";
+const rate = sb.voice?.rate ?? "+0%";
+const pitch = sb.voice?.pitch ?? "+0Hz";
 const dir = join(film, "voice");
 const manifestFile = join(dir, "voice.json");
 let manifest = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, "utf8")) : null;
@@ -55,13 +61,18 @@ function takeText() {
   let act = null;
   for (const shot of speaking) {
     text += text ? (shot.act !== act ? "\n\n" : " ") : "";
-    text += shot.voice.replaceAll("*", "").trim();
+    text += edge ? plain(shot.voice) : shot.voice.replaceAll("*", "").trim();
     act = shot.act;
   }
-  return sb.voice?.direction ? `${sb.voice.direction} ${text}` : text;
+  return !edge && sb.voice?.direction ? `${sb.voice.direction} ${text}` : text;
 }
 // What makes a take stale: other words, another voice or model. Not where the acts fall: that only moves a breath.
-const sha = () => createHash("sha256").update(`${sb.voice?.voice_id ?? ""}\n${sb.voice?.model ?? ""}\n${sb.voice?.direction ?? ""}\n${speaking.map((shot) => shot.voice.replaceAll("*", "").trim()).join(" ")}`).digest("hex").slice(0, 16);
+function sha() {
+  // Preserve legacy take IDs. Only Edge has these synthesis options.
+  const base = `${sb.voice?.voice_id ?? ""}\n${sb.voice?.model ?? ""}\n${sb.voice?.direction ?? ""}\n${speaking.map((shot) => shot.voice.replaceAll("*", "").trim()).join(" ")}`;
+  const options = edge ? JSON.stringify(["edge", rate, pitch]) : "";
+  return createHash("sha256").update(base + options).digest("hex").slice(0, 16);
+}
 
 if (args.includes("--script")) {
   console.log(JSON.stringify({ voice: sb.voice ?? null, characters: takeText().length, take: takeText(), shots: speaking.map((shot) => ({ id: shot.id, text: shot.voice })) }, null, 2));
@@ -144,6 +155,10 @@ function store(takeFile, heard, source) {
   manifest = { version: 2, voice: sb.voice ?? null, sha: sha(), source, take: { file: "take.mp3", duration: round(duration) }, agreement: round(agreement), missed, lines };
 }
 
+if (args.some(arg => /^--(?:backend|edge)(?:=|$)/.test(arg))) {
+  throw new Error('Choose the backend in storyboard.json, e.g. "voice": { "backend": "edge", "voice_id": "es-MX-DaliaNeural" }. Then run --generate.');
+}
+if (args.includes("--generate") && args.includes("--take")) throw new Error("Choose --generate or --take, not both");
 if (args.includes("--take")) {
   const takeFile = await bring(flag("--take"), "take.mp3");
   if (!flag("--words")) throw new Error("--take needs --words: the time of every word in the take (transcribe it with word times, then pass that file or URL)");
@@ -151,9 +166,44 @@ if (args.includes("--take")) {
   store(takeFile, readWords(wordsFile), "take and transcription");
 }
 
-if (args.includes("--generate")) {
+if (args.includes("--generate") && edge) {
+  if (!speaking.length || speaking.some((s) => !key(plain(s.voice)))) throw new Error("Edge TTS needs spoken text in each voice line");
+  if (typeof sb.voice.voice_id !== "string" || !/^[a-z]{2,3}-[A-Z]{2}-(?:[A-Za-z0-9]+-)*[A-Za-z0-9]+Neural$/.test(sb.voice.voice_id)) {
+    throw new Error('Set voice.voice_id to an Edge voice such as "es-MX-DaliaNeural". See python -m edge_tts --list-voices');
+  }
+  if (typeof rate !== "string" || typeof pitch !== "string" || !/^[+-]\d+%$/.test(rate) || !/^[+-]\d+Hz$/.test(pitch)) {
+    throw new Error('Edge TTS expects a signed rate and pitch, e.g. "-9%" and "+0Hz"');
+  }
+
+  // Stage the take until both the audio and its word boundaries have been checked.
+  mkdirSync(dir, { recursive: true });
+  const stage = mkdtempSync(join(dir, ".edge-"));
+  try {
+    const request = { text: takeText(), voice: sb.voice.voice_id, rate, pitch };
+    const result = spawnSync(python, [fileURLToPath(new URL("./edge_speech.py", import.meta.url)), stage], {
+      input: JSON.stringify(request), encoding: "utf8", timeout: 300000, windowsHide: true,
+    });
+    if (result.error) throw new Error(`Edge TTS: ${result.error.message}. Check PYTHON and the Python environment.`);
+    if (result.status !== 0) throw new Error(result.stderr.trim() || "Edge TTS could not generate the take");
+    const audio = join(stage, "take.mp3");
+    const words = readWords(join(stage, "words.json"));
+    if (!words.length) throw new Error("Edge TTS returned no usable word times");
+    store(audio, words, "Edge TTS");
+    if (!Number.isFinite(manifest.take.duration) || words.at(-1).end > manifest.take.duration + 0.1 ||
+        manifest.agreement < 0.8 || speaking.some((s) => manifest.lines[s.id].to <= manifest.lines[s.id].from)) {
+      throw new Error("Edge TTS audio and word times do not match the script. The previous take was kept.");
+    }
+    for (const name of ["take.mp3", "words.json"]) renameSync(join(stage, name), join(dir, name));
+  } finally {
+    rmSync(stage, { recursive: true, force: true });
+  }
+} else if (args.includes("--generate")) {
+  if (backend !== "elevenlabs") throw new Error('Set voice.backend to "edge" or "elevenlabs"');
+  if (/^Microsoft Edge TTS$/i.test(sb.voice?.model) || /Neural$/.test(sb.voice?.voice_id)) {
+    throw new Error('For a Microsoft voice set "backend": "edge" in the storyboard voice object');
+  }
   const apiKey = process.env.ELEVENLABS_API_KEY;
-  if (!apiKey) throw new Error("--generate needs ELEVENLABS_API_KEY; without a key, perform the text from --script with a speech connector and hand it back with --take and --words");
+  if (!apiKey) throw new Error("ElevenLabs needs ELEVENLABS_API_KEY. For free narration set voice.backend to edge and choose an Edge voice_id, or use --take and --words");
   if (!sb.voice?.voice_id) throw new Error('the storyboard names no voice: add "voice": { "voice_id": "..." }');
   const body = { text: takeText(), model_id: sb.voice.model ?? "eleven_v3", ...(sb.voice.language ? { language_code: sb.voice.language } : {}), ...(sb.voice.settings ? { voice_settings: sb.voice.settings } : {}) };
   // Through curl: it honours a proxy set in the environment, which Node's own fetch does not. The key goes in on
@@ -283,7 +333,12 @@ function writeSubtitles(plan) {
     const pad = (n, size = 2) => String(n).padStart(size, "0");
     return `${pad(Math.floor(ms / 3600000))}:${pad(Math.floor(ms / 60000) % 60)}:${pad(Math.floor(ms / 1000) % 60)},${pad(ms % 1000, 3)}`;
   };
-  const cues = speaking.map((shot, i) => `${i + 1}\n${stamp(plan.said[shot.id].from)} --> ${stamp(plan.said[shot.id].to + 0.15)}\n${plain(shot.voice)}\n`);
+  const cues = speaking.map((shot, i) => {
+    const { from, to } = plan.said[shot.id];
+    const next = speaking[i + 1];
+    const end = Math.min(to + 0.15, next ? plan.said[next.id].from : plan.duration);
+    return `${i + 1}\n${stamp(from)} --> ${stamp(end)}\n${plain(shot.voice)}\n`;
+  });
   writeFileSync(join(dir, "subtitles.srt"), cues.join("\n"));
 }
 
@@ -305,6 +360,7 @@ function retime() {
 // Shots split, joined or renamed after the take, with the words unchanged: the take still fits, so match its words
 // to the shots again before cutting.
 if (manifest?.version === 2 && args.includes("--retime") && speaking.some((shot) => !manifest.lines[shot.id])) {
+  if (manifest.sha !== sha()) throw new Error("The script or voice changed. Record a new take before retiming.");
   if (!existsSync(join(dir, "words.json"))) throw new Error("the shots changed since the take and voice/words.json is missing: hand the take back with --take and --words");
   store(join(dir, manifest.take.file), readWords(join(dir, "words.json")), manifest.source);
 }

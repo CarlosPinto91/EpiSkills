@@ -10,18 +10,21 @@
  "fps": 30,
  "duration": 30,
  "voice": {
-  "name": "Dalia (referencia de la edición en español)",
+  "backend": "edge",
+  "name": "Dalia",
   "language": "es-MX",
   "voice_id": "es-MX-DaliaNeural",
   "model": "Microsoft Edge TTS",
-  "rate": "-9%"
+  "rate": "-9%",
+  "pitch": "+0Hz",
+  "max_pause": 0.8782
  },
  "look": {
   "accent": "#ba4a0c",
   "mood": "Primer plano de microscopía ilustrada. Luz ámbar, rótulos marfil y naranja, fibras y cadenas en azul petróleo."
  },
  "music": {
-  "track": "Referencia de ritmo de la edición original. Para la prueba, usar solo subtítulos.",
+  "track": "Referencia de ritmo de la edición original. La narración se genera con Edge TTS.",
   "bpm": 82,
   "beat": 0.7317073170731707,
   "offset": 0,

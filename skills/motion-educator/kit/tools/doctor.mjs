@@ -8,6 +8,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { python } from "./python.mjs";
 
 const kit = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const workspace = dirname(kit);
@@ -33,7 +34,7 @@ if (ffmpeg && run("ffprobe", ["-version"])) ok("FFmpeg", ffmpeg.split("\n")[0].r
 else missing("FFmpeg and ffprobe on PATH", "install FFmpeg (apt install ffmpeg, brew install ffmpeg)");
 if (ffmpeg && !/--enable-libx264/.test(ffmpeg)) missing("FFmpeg with libx264", "install an FFmpeg build that has the x264 encoder");
 
-const numpy = run("python3", ["-c", "import numpy; print(numpy.__version__)"]);
+const numpy = run(python, ["-c", "import numpy; print(numpy.__version__)"]);
 if (numpy) ok("Python 3 with numpy", numpy);
 else missing("Python 3 with numpy (the sound mixer)", "pip install numpy");
 
@@ -82,8 +83,12 @@ const count = (folder) => (existsSync(join(lib, folder)) ? readdirSync(join(lib,
 if (count("sfx") >= 40 && count("music") >= 3) ok("sound library", `${count("sfx")} effects, ${count("music")} music tracks`);
 else optional("sound library not downloaded", "bash kit/audio/fetch.sh   (music and effects; a film can still be rendered silent)");
 
+const edge = run(python, [join(kit, "audio", "edge_speech.py"), "--check"]);
+if (edge) ok("Edge TTS", edge + ' (online, no API key). Set voice.backend to "edge" to use it.');
+else optional("Edge TTS unavailable", 'install in the active Python environment: python -m pip install --upgrade edge-tts');
+
 if (process.env.ELEVENLABS_API_KEY) ok("ELEVENLABS_API_KEY", "narration can be generated with kit/audio/voice.mjs --generate");
-else optional("no ELEVENLABS_API_KEY", "narration is then performed through a speech connector and handed in with kit/audio/voice.mjs --take (see references/voice.md)");
+else optional("no ELEVENLABS_API_KEY", "choose Edge TTS or import a performance with --take and --words (see references/voice.md)");
 
 try {
   const hand = execFileSync("fc-list", [":family"], { encoding: "utf8" });

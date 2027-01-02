@@ -11,6 +11,8 @@ En **EpiSkills** comparto las skills/habilidades de IA que he probado en epidemi
 
 ---
 
+<a name="instalar-en-codex-o-claude-code"></a>
+
 ### 💻 Instalar en Codex o Claude Code
 
 Abre la carpeta de tu proyecto en Codex o Claude Code. Para instalar el catálogo completo y activar las actualizaciones automáticas, pídele que ejecute este comando.

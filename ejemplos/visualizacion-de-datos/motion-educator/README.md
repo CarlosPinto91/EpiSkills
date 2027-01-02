@@ -12,7 +12,7 @@ https://github.com/user-attachments/assets/5e3b725c-4b28-4590-8cff-765cdb04ed90
 
 [Descargar el video en MP4](dengue-ns1.mp4?raw=true) · [Consultar los subtítulos](dengue.srt)
 
-Usé Motion Educator para el guion visual y la animación 3D. Generé la narración por separado con [edge-tts](https://github.com/rany2/edge-tts) y la voz mexicana Dalia de Microsoft. Sincronicé los planos y los subtítulos con los tiempos de cada palabra.
+Usé Motion Educator para el guion visual y la animación 3D. Generé la narración por separado con [edge-tts](https://github.com/rany2/edge-tts) y la voz mexicana Dalia de Microsoft. Sincronicé los planos y los subtítulos con los tiempos de cada palabra. Ahora la edición de EpiSkills permite [generar esa voz desde Motion Educator](../../../skills/motion-educator/#narración-gratuita-con-edge-tts).
 
 ## Repite la prueba en Codex o Claude Code
 
@@ -27,10 +27,12 @@ https://raw.githubusercontent.com/CarlosPinto91/EpiSkills/main/ejemplos/visualiz
 
 Usa la plantilla Micro en formato vertical 9:16. Conserva los 30 segundos, la iluminación naranja y los subtítulos bajos. Ilustra en 3D cómo un anticuerpo se aproxima a NS1 y muestra el glucocáliz endotelial. Distingue el resultado en cultivo de la hipótesis sobre el riesgo de choque en pacientes.
 
-Comprueba las fuentes y muéstrame el guion visual antes de animar. Para esta primera prueba usa solo subtítulos.
+Comprueba las fuentes y muéstrame el guion visual antes de animar. Tras mi aprobación, usa Edge TTS con la voz es-MX-DaliaNeural a -9 %. Graba una sola toma y sincroniza los subtítulos con cada palabra.
 ~~~
 
-3. Compara el guion con el [PDF de referencia](guion-visual.pdf). Cuando lo apruebes, pide que genere el MP4. Si añades una narración, solicita una sola toma pausada en español y sincroniza los planos con la voz.
+3. Compara el guion con el [PDF de referencia](guion-visual.pdf). Cuando lo apruebes, pide que genere el MP4. El [guion de ejemplo](storyboard.json) ya tiene configurada la voz de Dalia. Las pausas están ajustadas a la toma de prueba de 30 segundos. Comprueba la duración si cambias el texto o la voz.
+
+Edge TTS requiere conexión a internet y envía el texto a Microsoft. Puedes pedir solo subtítulos si prefieres omitir la locución.
 
 ## Comprueba el resultado
 
