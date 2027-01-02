@@ -10,11 +10,9 @@ Preparé este borrador en Word para probar [Verify Refs](../../../../skills/veri
 
 ## Demostración en 20 segundos
 
-<p align="center">
-  <a href="../demostracion.gif"><img src="../demostracion.gif" width="440" alt="Se adjunta el informe en Codex y se revisan sus cifras y referencias. La tabla 2 del estudio distingue el resultado global del subgrupo de 60 años o más. En Word se acepta la corrección del porcentaje global."></a>
-</p>
+https://github.com/user-attachments/assets/0fdd71da-100b-40ee-b09e-a7d39a5cf37d
 
-[Abrir el GIF](../demostracion.gif) · [Descargar el ejercicio completo](../Practica-Monteluz.zip?raw=true)
+[Descargar el video (MP4)](../demostracion.mp4?raw=true) · [Descargar el ejercicio completo](../Practica-Monteluz.zip?raw=true)
 
 ## Repite la prueba en Codex o Claude Code
 
