@@ -2,28 +2,17 @@
 
 En **EpiSkills** comparto las skills/habilidades de IA que he probado en epidemiología, salud pública y bioestadística. Cada una incluye un ejemplo con los archivos y la instrucción que usé para que puedas repetir la prueba.
 
-### Instalar en Codex y Claude Code
+## Instalar en Codex y Claude Code
 
 Abre Claude Code o Codex en la carpeta de tu proyecto. Pega el siguiente comando en el chat y pídele que lo ejecute.
 
 ~~~bash
-npx CarlosPinto91/EpiSkills instalar
+npx CarlosPinto91/EpiSkills ambos
 ~~~
 
-El comando instala todas las skills en el proyecto para ambas aplicaciones. Necesitas [Node.js 20 o posterior](https://nodejs.org/es/download) y [Git](https://git-scm.com/downloads).
+El comando instala todas las skills para ambas aplicaciones y programa las **actualizaciones automáticas**. Las novedades se descargan **[cada jueves a las 11:00 a. m.](horario.json)** (hora local).
 
-<details>
-<summary><strong>Recibir actualizaciones automáticas de todo el catálogo</strong></summary>
-
-Si prefieres una suscripción, ejecuta este comando y elige Codex, Claude Code o ambos.
-
-```bash
-npx CarlosPinto91/EpiSkills
-```
-
-EpiSkills instala todas las skills y activa las **actualizaciones automáticas**. Las novedades se descargan **[cada jueves a las 11:00 a. m.](horario.json)** (hora local). [Gestionar las actualizaciones](actualizador/).
-
-</details>
+Necesitas Node.js 20 o posterior y Git. Abre una sesión nueva en el proyecto para usar las skills.
 
 <!-- episkills:inicio -->
 
@@ -74,4 +63,4 @@ EpiSkills instala todas las skills y activa las **actualizaciones automáticas**
 
 <!-- episkills:fin -->
 
-<p align="center"><a href="https://github.com/CarlosPinto91">Carlos Andrés Pinto Díaz</a> &nbsp;·&nbsp; <a href="CONTRIBUTING.md">Cómo añadir una skill</a></p>
+<p align="center"><a href="https://github.com/CarlosPinto91">Carlos Andrés Pinto Díaz</a> &nbsp;·&nbsp; <a href="actualizador/">Gestionar las actualizaciones</a> &nbsp;·&nbsp; <a href="CONTRIBUTING.md">Cómo añadir una skill</a></p>
