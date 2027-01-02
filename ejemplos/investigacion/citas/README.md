@@ -78,4 +78,3 @@ Abre una sesión nueva en el proyecto. Los scripts del ejercicio requieren Pytho
 
 - [**Yoojin Nam**](https://github.com/Aperivue/medsci-skills/blob/912ef1f02f6f9e14f83f79f5502785d02df78b1c/CONTRIBUTORS.md#maintainer) creó y mantiene [MedSci Skills](https://github.com/Aperivue/medsci-skills/tree/912ef1f02f6f9e14f83f79f5502785d02df78b1c). Las tres skills proceden de la [versión 7.0.0](https://github.com/Aperivue/medsci-skills/blob/912ef1f02f6f9e14f83f79f5502785d02df78b1c/CITATION.cff), con [licencia MIT de Aperivue](../../../skills/verify-refs/LICENSE.txt).
 - [**Carlos Andrés Pinto Díaz**](https://github.com/CarlosPinto91) preparó el informe de Monteluz y la demostración en español para EpiSkills. La [guía de Citely](https://citely.ai/posts/how-to-check-if-an-ai-generated-citation-is-real-2026-guide) orientó la revisión de las referencias.
-- [**Codex**](https://github.com/codex) colaboró en el cotejo de las cifras y en la preparación de la demostración.

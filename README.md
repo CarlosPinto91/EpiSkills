@@ -63,5 +63,4 @@ Si aparece un menú, elige dónde instalar las skills. Luego abre una sesión nu
 
 <!-- episkills:fin -->
 
-<p align="center"><strong>Autor</strong> · <a href="https://github.com/CarlosPinto91">Carlos Andrés Pinto Díaz</a> &nbsp;·&nbsp; <strong>Colaborador</strong> · <a href="https://github.com/codex">Codex</a><br>
-<a href="actualizador/">Gestionar las actualizaciones</a> &nbsp;·&nbsp; <a href="CONTRIBUTING.md">Cómo añadir una skill</a></p>
+<p align="center"><a href="https://github.com/CarlosPinto91">Carlos Andrés Pinto Díaz</a> &nbsp;·&nbsp; <a href="actualizador/">Gestionar las actualizaciones</a></p>
