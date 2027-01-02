@@ -55,7 +55,7 @@ function table(rows, { examples = false, grouped = false, subcategory = '' } = {
     const index = 'ejemplos/' + item.category + '/';
     const examplePath = (examples ? subcategory : index) + item.id + '/';
     const page = grouped ? examplePath : prefix + 'skills/' + item.id + '/';
-    const demo = grouped ? examplePath + item.exampleAnchor : examplePath;
+    const demo = grouped ? examplePath + item.demoSuffix : examplePath;
     const more = grouped ? index + '#' + item.id : page + 'SKILL.md';
     const label = grouped ? 'Ver skills' : 'Código';
     const icon = prefix + item.icon;
@@ -114,10 +114,12 @@ export function generate(root) {
         register(id, folder, group.rows, card);
         continue;
       }
-      const exampleAnchor = read(path.join(folder, 'README.md')).includes('<a name="ejemplo"></a>') ? '#ejemplo' : '';
-      const sub = { id, category, name: card.nombre, description: card.descripcion, exampleAnchor, rows: [] };
+      const children = folders(folder);
+      const demoSuffix = children.includes('ejemplo') && exists(path.join(folder, 'ejemplo', 'README.md')) ? 'ejemplo/' : '';
+      const sub = { id, category, name: card.nombre, description: card.descripcion, demoSuffix, rows: [] };
       group.subcategories.push(sub);
-      for (const child of folders(folder)) {
+      for (const child of children) {
+        if (child === 'ejemplo') continue;
         const demo = path.join(folder, child);
         if (exists(path.join(demo, 'README.md'))) register(child, demo, sub.rows);
       }
@@ -169,7 +171,7 @@ export function generate(root) {
         sub.description ??= sub.rows.map(row => row.description).join(' ');
         const link = sub.id + '/';
         examples.push('<a name="' + sub.id + '"></a>\n\n### <a href="' + link + '">' + text(sub.name) + '</a>',
-          '<p>' + text(sub.description) + ' <a href="' + link + sub.exampleAnchor + '"><strong>Probar el ejercicio</strong></a></p>',
+          '<p>' + text(sub.description) + ' <a href="' + link + sub.demoSuffix + '"><strong>Probar el ejercicio</strong></a></p>',
           table(sub.rows, { examples: true, subcategory: link }));
       }
       main.push(table(active, { grouped: true }));

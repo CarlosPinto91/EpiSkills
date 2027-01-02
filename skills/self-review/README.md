@@ -4,7 +4,7 @@
 
 Una skill de [Yoojin Nam](https://github.com/Yoojin-nam) para revisar un manuscrito antes de enviarlo a una revista. Señala posibles objeciones de los revisores y propone correcciones. Una de sus fases permite contrastar las cifras del borrador con las fuentes que las respaldan.
 
-**[Probarla con los resultados del informe de Monteluz](../../ejemplos/investigacion/citas/self-review/)** · [Ver el ejercicio completo](../../ejemplos/investigacion/citas/#ejemplo) · [Leer las instrucciones originales](SKILL.md)
+**[Probarla con los resultados del informe de Monteluz](../../ejemplos/investigacion/citas/self-review/)** · [Ver el ejercicio completo](../../ejemplos/investigacion/citas/ejemplo/) · [Leer las instrucciones originales](SKILL.md)
 
 ## Qué revisar antes de cambiar un porcentaje
 

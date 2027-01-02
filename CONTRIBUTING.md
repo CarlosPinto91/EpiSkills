@@ -34,7 +34,7 @@ Para reunir varias skills en una subcategoría, sigue el [ejemplo de verificaci�
 
 Dentro de esa carpeta, crea una carpeta por skill con su ejemplo y su `ficha.json`. El campo opcional `paso` acepta enteros positivos y ordena las skills según la secuencia de trabajo. Las que no tengan número se muestran después, por nombre. Cada skill mantiene una sola copia en `skills/<nombre>/`.
 
-En `descripcion` explica qué hacen las skills en conjunto. Este texto aparece en la columna **¿Para qué sirve?** de la portada. El nombre abre la ficha del grupo. Coloca `<a name="ejemplo"></a>` justo antes del título del caso práctico para que **Probar** lleve al ejemplo. **Ver skills** lleva a la tabla de la subcategoría.
+En `descripcion` explica qué hacen las skills en conjunto. Este texto aparece en la columna **¿Para qué sirve?** de la portada. El nombre abre la ficha del grupo. Guarda la prueba común en `ejemplo/README.md` dentro de la subcategoría. **Probar** abre esa [página independiente](ejemplos/investigacion/citas/ejemplo/). **Ver skills** lleva a la tabla de la subcategoría.
 
 ## 2. Publica los archivos en `main`
 
@@ -85,7 +85,7 @@ npx CarlosPinto91/EpiSkills instalar identificador
 - **Autor del ejemplo** · [Qué preparó para EpiSkills](enlace-al-ejemplo).
 ````
 
-Adapta el singular y los enlaces al número de skills y al nivel de la carpeta. En una ficha de grupo, enlaza las instrucciones originales de cada skill en la tabla. Después incluye el [ejemplo reproducible](#4-documenta-la-prueba) con la instrucción, el resultado, la fuente y la demostración. Mantén los créditos al final.
+Adapta el singular y los enlaces al número de skills y al nivel de la carpeta. En una ficha de grupo, enlaza las instrucciones originales de cada skill en la tabla y dirige el enlace «Probarlas» de la introducción a `ejemplo/`. Resume la prueba en una frase y reserva la demostración, la instrucción, los resultados y la fuente para la [página del ejemplo](#4-documenta-la-prueba). Mantén los créditos al final.
 
 ## 3. Revisa el catálogo automático
 
@@ -143,7 +143,7 @@ La [instalación automática](actualizador/) detecta las skills válidas en `ski
 
 > [Instrucción que usaste]
 
-## Qué ocurrió
+## Comprueba el resultado
 
 [Resultado observado y enlace a la salida]
 

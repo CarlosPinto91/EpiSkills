@@ -4,7 +4,7 @@
 
 Una skill de [Yoojin Nam](https://github.com/Yoojin-nam) para buscar artículos de acceso abierto a partir de una lista de DOI. Guarda los PDF que encuentra y registra los que quedan pendientes. Puedes añadir el PMID y el título para facilitar la identificación del artículo.
 
-**[Probarla con el artículo citado en el informe de Monteluz](../../ejemplos/investigacion/citas/fulltext-retrieval/)** · [Ver el ejercicio completo](../../ejemplos/investigacion/citas/#ejemplo) · [Leer las instrucciones originales](SKILL.md)
+**[Probarla con el artículo citado en el informe de Monteluz](../../ejemplos/investigacion/citas/fulltext-retrieval/)** · [Ver el ejercicio completo](../../ejemplos/investigacion/citas/ejemplo/) · [Leer las instrucciones originales](SKILL.md)
 
 ## Dónde buscar el dato que necesitas
 

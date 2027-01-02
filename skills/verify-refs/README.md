@@ -4,7 +4,7 @@
 
 Una skill de [Yoojin Nam](https://github.com/Yoojin-nam) para comprobar si las referencias de un manuscrito corresponden a los artículos citados. Consulta PubMed, Crossref y OpenAlex. Su módulo **Claim Fidelity** relaciona las afirmaciones del texto con las referencias y la evidencia disponible.
 
-**[Probarla con la bibliografía del informe de Monteluz](../../ejemplos/investigacion/citas/verify-refs/)** · [Ver el ejercicio completo](../../ejemplos/investigacion/citas/#ejemplo) · [Leer las instrucciones originales](SKILL.md)
+**[Probarla con la bibliografía del informe de Monteluz](../../ejemplos/investigacion/citas/verify-refs/)** · [Ver el ejercicio completo](../../ejemplos/investigacion/citas/ejemplo/) · [Leer las instrucciones originales](SKILL.md)
 
 ## Cómo leer los resultados del informe
 

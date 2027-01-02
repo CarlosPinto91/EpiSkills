@@ -23,8 +23,10 @@ test('las fichas del catálogo presentan autoría, uso, ejemplo, instalación y 
     const credits = page.search(/^## Autoría y licencias?$/m);
     assert.ok(table >= intro.length && install > table && credits > install, name + ' debe seguir la plantilla de CONTRIBUTING.md');
     if (group) {
-      const example = page.indexOf('<a name="ejemplo"></a>');
-      assert.ok(example > table && example < install && intro.includes('](#ejemplo)'), name + ' debe enlazar su prueba después de la tabla');
+      assert.ok(intro.includes('](ejemplo/)'), name + ' debe enlazar su prueba en una página propia');
+      const demo = fs.readFileSync(path.join(dir,'ejemplo','README.md'),'utf8');
+      assert.match(demo, /^## Repite la prueba/m, name);
+      assert.match(demo, /^## Comprueba el resultado/m, name);
     }
   }
   for (const dir of dirs(path.join(root,'skills'))) {
@@ -117,11 +119,11 @@ test('muestra una fila para la subcategoría y conserva el orden y las rutas de 
   assert.ok(index.includes('src="../../recursos/comparar.png"'));
   assert.equal(read(base + 'README.md'), '# Mi ejercicio\n');
   assert.equal(build(), 0);
-  write(base + 'README.md', '# Mi ficha\n\n<a name="ejemplo"></a>\n\n## Prueba\n');
+  write(base + 'ejemplo/README.md', '# Prueba reproducible\n');
   build();
   assert.ok(read().includes('<strong><a href="ejemplos/investigacion/citas/">Citas &amp; datos</a>'));
-  assert.ok(read().includes('href="ejemplos/investigacion/citas/#ejemplo">Probar'));
-  assert.ok(read('ejemplos/investigacion/README.md').includes('href="citas/#ejemplo"><strong>Probar el ejercicio'));
+  assert.ok(read().includes('href="ejemplos/investigacion/citas/ejemplo/">Probar'));
+  assert.ok(read('ejemplos/investigacion/README.md').includes('href="citas/ejemplo/"><strong>Probar el ejercicio'));
   assert.equal(build(), 0);
   for (const id of ['verificar','buscar','comparar']) fs.unlinkSync(file('skills/' + id + '/SKILL.md'));
   build();
